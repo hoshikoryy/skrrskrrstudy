@@ -1,0 +1,58 @@
+import { Hono } from "hono";
+import { HTTPException } from "hono/http-exception";
+import { handle } from "hono/aws-lambda";
+import { cors } from "hono/cors";
+import { getAllUsers } from "./services/dynamoDBService";
+import { serve } from "@hono/node-server";
+import { Youch } from "youch";
+import { consola } from "consola";
+consola.wrapConsole();
+
+const IN_DEV = process.env.NODE_ENV === "development";
+const app = new Hono();
+
+// CORSミドルウェアを適用(開発環境のみ。AWS環境では、API GatewayでCORSを設定する)
+if (IN_DEV) {
+  app.use("*", cors());
+}
+
+// ルートパスのハンドラ
+app.get("/", (c) => {
+  return c.json({ message: "Training User API is running!" });
+});
+
+// ユーザー一覧取得エンドポイント
+app.get("/users", async (c) => {
+  const users = await getAllUsers();
+  return c.json(users);
+});
+
+// エラーが発生した場合のハンドラ（）
+app.onError(async (error, c) => {
+  if (error instanceof HTTPException) {
+    return error.getResponse();
+  }
+  let message: string;
+  if (IN_DEV) {
+    const youch = new Youch();
+    message = (await youch.toANSI(error)).replace(/^\n/, "");
+  } else {
+    message = error.message || error.name || "Internal Server Error";
+  }
+  console.error(message);
+  return c.json({ error: error.message }, 500);
+});
+
+// AWS Lambda用ハンドラ
+export const handler = handle(app);
+
+// 開発環境でのスタンドアロン実行のためのコード
+if (IN_DEV) {
+  const port = 3000;
+  console.log(`Server is running on http://localhost:${port}`);
+
+  serve({
+    fetch: app.fetch,
+    port: port,
+  });
+}
