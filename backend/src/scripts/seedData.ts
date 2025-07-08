@@ -5,7 +5,7 @@ import { v4 as uuidv4 } from "uuid";
 // DynamoDBクライアントの初期化（ローカル用）
 const dbClient = new DynamoDBClient({
   region: "ap-northeast-1",
-  endpoint: "http://localhost:8000",
+  // endpoint: "http://localhost:8000",
 });
 
 const docClient = DynamoDBDocumentClient.from(dbClient);
@@ -14,34 +14,26 @@ const docClient = DynamoDBDocumentClient.from(dbClient);
 const users = [
   {
     userId: uuidv4(),
-    name: "星 草汰",
-    email: "taro.yamada@example.com",
+    name: "aaa",
+    email: "aaa@example.com",
     createdAt: new Date().toISOString(),
   },
-  {
+    {
     userId: uuidv4(),
-    name: "佐藤 花子",
-    email: "hanako.sato@example.com",
+    name: "bbb",
+    email: "bbb@example.com",
     createdAt: new Date().toISOString(),
-  },
-  {
+  },  {
     userId: uuidv4(),
-    name: "鈴木 一郎",
-    email: "ichiro.suzuki@example.com",
+    name: "ccc",
+    email: "ccc@example.com",
     createdAt: new Date().toISOString(),
-  },
-  {
+  },  {
     userId: uuidv4(),
-    name: "田中 優子",
-    email: "yuko.tanaka@example.com",
+    name: "ddd",
+    email: "ddd@example.com",
     createdAt: new Date().toISOString(),
-  },
-  {
-    userId: uuidv4(),
-    name: "伊藤 健太",
-    email: "kenta.ito@example.com",
-    createdAt: new Date().toISOString(),
-  },
+  }
 ];
 
 // メイン処理
@@ -52,7 +44,7 @@ async function seedData() {
     // 各ユーザーをDynamoDBに登録
     for (const user of users) {
       const command = new PutCommand({
-        TableName: "users-table",
+        TableName: "user_table",
         Item: user,
       });
 
