@@ -14,7 +14,7 @@ const docClient = DynamoDBDocumentClient.from(dbClient);
 const users = [
   {
     userId: uuidv4(),
-    name: "山田 太郎",
+    name: "星 草汰",
     email: "taro.yamada@example.com",
     createdAt: new Date().toISOString(),
   },
