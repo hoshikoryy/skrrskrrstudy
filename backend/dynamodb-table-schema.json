@@ -1,6 +1,32 @@
-{
-  "TableName": "users-table",
-  "KeySchema": [{ "AttributeName": "userId", "KeyType": "HASH" }],
-  "AttributeDefinitions": [{ "AttributeName": "userId", "AttributeType": "S" }],
-  "BillingMode": "PAY_PER_REQUEST"
-}
+[
+  {
+    "TableName": "studying_table",
+    "KeySchema": [{ "AttributeName": "studyingId", "KeyType": "HASH" }],
+    "AttributeDefinitions": [{ "AttributeName": "studyingId", "AttributeType": "S" }],
+    "BillingMode": "PAY_PER_REQUEST"
+  },
+  {
+    "TableName": "progress_table",
+    "KeySchema": [{ "AttributeName": "progressId", "KeyType": "HASH" }],
+    "AttributeDefinitions": [{ "AttributeName": "progressId", "AttributeType": "S" }],
+    "BillingMode": "PAY_PER_REQUEST"
+  },
+  {
+    "TableName": "user_table",
+    "KeySchema": [{ "AttributeName": "userId", "KeyType": "HASH" }],
+    "AttributeDefinitions": [{ "AttributeName": "userId", "AttributeType": "S" }],
+    "BillingMode": "PAY_PER_REQUEST"
+  },
+  {
+    "TableName": "license_table",
+    "KeySchema": [{ "AttributeName": "licenseId", "KeyType": "HASH" }],
+    "AttributeDefinitions": [{ "AttributeName": "licenseId", "AttributeType": "S" }],
+    "BillingMode": "PAY_PER_REQUEST"
+  },
+  {
+    "TableName": "task_table",
+    "KeySchema": [{ "AttributeName": "taskId", "KeyType": "HASH" }],
+    "AttributeDefinitions": [{ "AttributeName": "taskId", "AttributeType": "S" }],
+    "BillingMode": "PAY_PER_REQUEST"
+  }
+]
