@@ -1,5 +1,7 @@
 // src/components/UserRegistrationForm.tsx
-import React, { useState, FormEvent } from 'react';
+// import React, { useState, FormEvent } from 'react';
+import { useState} from 'react';
+import type { FormEvent } from 'react';
 
 const UserRegistrationForm = () => {
   // useStateに型引数を指定して、emailとpasswordがstring型であることを明示
