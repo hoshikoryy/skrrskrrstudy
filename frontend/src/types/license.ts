@@ -2,5 +2,5 @@
 export interface License {
   licenseId: string;
   category: string;
-  license_name: string;
+  licenseName: string;
 }

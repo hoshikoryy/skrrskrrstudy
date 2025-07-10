@@ -3,5 +3,5 @@ export interface Progress {
   progressId: string;
   userId: string;
   taskId: string;
-  check: string;
+  completed: boolean;
 }

@@ -4,5 +4,5 @@ export interface Task {
   licenseId: string;
   task_name: string;
   contents: string;
-  template: boolean;
+  completed: boolean;
 }
