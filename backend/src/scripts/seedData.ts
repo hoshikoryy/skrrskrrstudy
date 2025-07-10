@@ -5,7 +5,7 @@ import { v4 as uuidv4 } from "uuid";
 // DynamoDBクライアントの初期化（ローカル用）
 const dbClient = new DynamoDBClient({
   region: "ap-northeast-1",
-  // endpoint: "http://localhost:8000",
+  endpoint: "http://localhost:8000",
 });
 
 const docClient = DynamoDBDocumentClient.from(dbClient);
@@ -14,7 +14,6 @@ const docClient = DynamoDBDocumentClient.from(dbClient);
 const users = [
   {
     userId: uuidv4(),
-    name: "aaa",
     email: "aaa@example.com",
     password: "aaaaa",
   },  {
@@ -27,7 +26,6 @@ const users = [
     password: "ccccc",
   },  {
     userId: uuidv4(),
-    name: "ddd",
     email: "ddd@example.com",
     password: "ddddd",
   }
