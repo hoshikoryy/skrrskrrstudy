@@ -1,6 +1,6 @@
+// User model definition
 export interface User {
   userId: string;
-  name: string;
   email: string;
-  createdAt: string;
+  password: string;
 }
