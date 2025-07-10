@@ -1,0 +1,16 @@
+{
+  "TableName": "studying_table",
+  "KeySchema": [
+    {
+      "AttributeName": "studyingId",
+      "KeyType": "HASH"
+    }
+  ],
+  "AttributeDefinitions": [
+    {
+      "AttributeName": "studyingId",
+      "AttributeType": "S"
+    }
+  ],
+  "BillingMode": "PAY_PER_REQUEST"
+}
