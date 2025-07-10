@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { Header } from "./components/Header";
-import { UserList } from "./components/UserList";
-import { Footer } from "./components/Footer";
+// import { Header } from "./components/Header";
+// import { UserList } from "./components/UserList";
+// import { Footer } from "./components/Footer";
 // ここが重要！ UserRegistrationFormをインポートします
 import UserRegistrationForm from './components/UserRegistrationForm'; // UserRegistrationForm.tsxの正しいパスに調整してください
 
@@ -52,6 +52,7 @@ function App() {
                   新規ユーザー登録
                 </h2>
                 <UserRegistrationForm />
+
               </div>
             </div>
           </div>
