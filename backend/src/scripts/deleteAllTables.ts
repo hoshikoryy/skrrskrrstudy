@@ -8,7 +8,7 @@ import { DynamoDBDocumentClient } from "@aws-sdk/lib-dynamodb";
 // DynamoDBクライアントの初期化（ローカル用）
 const dbClient = new DynamoDBClient({
   region: "ap-northeast-1",
-  // endpoint: "http://localhost:8000",
+  endpoint: "http://localhost:8000",
 });
 
 const docClient = DynamoDBDocumentClient.from(dbClient);
