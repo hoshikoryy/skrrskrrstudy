@@ -7,6 +7,8 @@
     "db:install": "bash -ex scripts/shell/db-install.sh",
     "db:start": "java -jar ../tools/dynamodb-local/DynamoDBLocal.jar -sharedDb -inMemory",
     "db:setup": "bash -ex scripts/shell/db-setup.sh",
+    "db:setup_r": "bash -ex scripts/shell/db-setup_remote.sh",
+    "db:setup_l": "bash -ex scripts/shell/db-setup_local.sh",
     "db:seed": "NODE_ENV=development tsx src/scripts/seedData.ts",
     "db:delete-all": "NODE_ENV=development tsx src/scripts/deleteAllTables.ts",
     "db:reset": "bash -ex scripts/shell/db-reset.sh",
@@ -25,7 +27,7 @@
     "globals": "^16.2.0",
     "npm-run-all2": "^6.2.0",
     "prettier": "^3.5.3",
-    "tsx": "^4.19.4",
+    "tsx": "^4.20.3",
     "typescript-eslint": "^8.33.0"
   },
   "dependencies": {

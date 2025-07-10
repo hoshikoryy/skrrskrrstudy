@@ -1,6 +1,8 @@
 import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
 import { DynamoDBDocumentClient, ScanCommand } from "@aws-sdk/lib-dynamodb";
 import { User } from "../models/user";
+import { License } from "../models/license"; // License型の定義パスに合わせてください
+import { Task } from "../models/task";     // Task型の定義パスに合わせてください
 
 // 環境変数に応じて設定を切り替え
 const isDevelopment = process.env.NODE_ENV === "development";
@@ -14,20 +16,62 @@ const dbClient = new DynamoDBClient({
 const docClient = DynamoDBDocumentClient.from(dbClient);
 
 // DynamoDBのテーブル名
-const TABLE_NAME = "users-table";
+const USER_TABLE_NAME = "user_table";
+const LICENSE_TABLE_NAME ="license_table"
+const TASK_TABLE_NAME = "task_table"
 
 /**
  * すべてのユーザーを取得する
  */
 export async function getAllUsers(): Promise<User[]> {
   const command = new ScanCommand({
-    TableName: TABLE_NAME,
+    TableName: USER_TABLE_NAME, // 定数を使用
   });
 
   try {
     const response = await docClient.send(command);
+    // 取得したアイテムをUser[]型としてアサーションし、null/undefinedの場合は空配列を返す
     return (response.Items as User[]) || [];
   } catch (error) {
+    // 内部エラー（cause）を含めて新しいエラーをスロー
     throw new Error("Failed to fetch users from DynamoDB", { cause: error });
+  }
+}
+
+
+
+/**
+ * すべてのライセンスを取得する
+ * @returns DynamoDBから取得したライセンスオブジェクトの配列、または空の配列
+ * @throws Error DynamoDBからのライセンス取得に失敗した場合
+ */
+export async function getAllLicenses(): Promise<License[]> {
+  const command = new ScanCommand({
+    TableName: LICENSE_TABLE_NAME, // ライセンステーブル名を使用
+  });
+
+  try {
+    const response = await docClient.send(command);
+    return (response.Items as License[]) || []; // License[]としてアサーション
+  } catch (error) {
+    throw new Error("Failed to fetch licenses from DynamoDB", { cause: error });
+  }
+}
+
+/**
+ * すべてのタスクを取得する
+ * @returns DynamoDBから取得したタスクオブジェクトの配列、または空の配列
+ * @throws Error DynamoDBからのタスク取得に失敗した場合
+ */
+export async function getAllTasks(): Promise<Task[]> {
+  const command = new ScanCommand({
+    TableName: TASK_TABLE_NAME, // タスクテーブル名を使用
+  });
+
+  try {
+    const response = await docClient.send(command);
+    return (response.Items as Task[]) || []; // Task[]としてアサーション
+  } catch (error) {
+    throw new Error("Failed to fetch tasks from DynamoDB", { cause: error });
   }
 }
