@@ -1,31 +1,44 @@
 import { useState } from 'react';
 
-// ReactのuseStateフックを使用して、ログインフォームの状態を管理
 export default function Login() {
-  // メールアドレスとパスワードの状態を管理するためのuseStateフック
   const [email, setEmail] = useState('');
-  // パスワードの状態を管理するためのuseStateフック
   const [password, setPassword] = useState('');
 
-  // フォームの送信イベントを処理する関数
-  const handleSubmit = (e: React.FormEvent) => {
-    // ↑入力値を取得
-    // フォームのデフォルトの送信を防ぐ
+  // APIエンドポイント
+  const API_BASE = 'http://localhost:5173/login';
+
+  // APIからアイテムを取得する関数
+  const fetchItems = async () => {
+    try {
+      const res = await fetch(API_BASE);
+      if (!res.ok) throw new Error('データ取得に失敗しました');
+      const data = await res.json();
+      return data;
+    } catch (err) {
+      console.error('Fetch error:', err);
+      return [];
+    }
+  };
+
+  // フォームの送信イベントハンドラ
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    // この下はアラートを表示するようにしているけど実際はAPIにリクエストを送るなどの処理を行う
     alert(`メール: ${email}\nパスワード: ${password}`);
+
+    // フォーム送信後にAPIからデータを取得
+    const items = await fetchItems();
+    console.log('取得したアイテム:', items);
   };
 
   return (
-    // ログインフォームのコンポーネント
-    <div className="min-h-screen flex items-center justify-center bg-gray-100 dark:bg-gray-800">{/* 背景色を設定し、中央に配置するためのスタイル */}
-      <div className="bg-white dark:bg-gray-900 p-8 rounded shadow-md w-full max-w-md"> {/* フォームのコンテナ */}
-        <h1 className="text-2xl font-bold text-center text-gray-800 dark:text-white mb-6"> {/* タイトルのスタイル */}
+    <div className="min-h-screen flex items-center justify-center bg-gray-100 dark:bg-gray-800">
+      <div className="bg-white dark:bg-gray-900 p-8 rounded shadow-md w-full max-w-md">
+        <h1 className="text-2xl font-bold text-center text-gray-800 dark:text-white mb-6">
           ログイン
         </h1>
-        <form onSubmit={handleSubmit} className="space-y-4"> {/* フォームの送信イベントを処理するためのonSubmitハンドラ */}
-          <div> {/* メールアドレスの入力フィールド　ここはデータの方によって変わるはず‼︎ */}
-            <label className="block text-gray-700 dark:text-gray-300">メールアドレス</label> 
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label className="block text-gray-700 dark:text-gray-300">メールアドレス</label>
             <input
               type="email"
               value={email}
@@ -35,7 +48,7 @@ export default function Login() {
             />
           </div>
           <div>
-            <label className="block text-gray-700 dark:text-gray-300">パスワード</label>{/* パスワードの入力フィールド */}
+            <label className="block text-gray-700 dark:text-gray-300">パスワード</label>
             <input
               type="password"
               value={password}
