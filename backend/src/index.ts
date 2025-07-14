@@ -6,6 +6,8 @@ import { getAllUsers } from "./services/dynamoDBService";
 import { getAllLicenses } from "./services/dynamoDBService";
 import { getAllTasks } from "./services/dynamoDBService";
 import { getTemplateTasks } from "./services/makeTemplateTask";
+import { getUserByEmail } from "./services/userService";
+// userId確認
 import { serve } from "@hono/node-server";
 import { Youch } from "youch";
 import { consola } from "consola";
@@ -43,6 +45,31 @@ app.get("/templates", async (c) => {
   const tasks = await getTemplateTasks(licenseId);
   return c.json(tasks);
 });
+app.post("/login", async (c) => {
+  try {
+    const { email, password } = await c.req.json();
+
+    if (!email || !password) {
+      return c.json({ success: false, message: "メールアドレスとパスワードは必須です。" }, 400);
+    }
+
+    const user = await getUserByEmail(email);
+
+    if (!user) {
+      return c.json({ success: false, message: "ユーザーが見つかりません。" }, 404);
+    }
+
+    if (user.password !== password) {
+      return c.json({ success: false, message: "パスワードが違います。" }, 401);
+    }
+
+    return c.json({ success: true, message: "ログイン成功", user: { userId: user.userId, email: user.email } });
+  } catch (error) {
+    console.error(error);
+    return c.json({ success: false, message: "サーバーエラー" }, 500);
+  }
+});
+
 
 // エラーが発生した場合のハンドラ（）
 app.onError(async (error, c) => {
