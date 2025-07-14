@@ -33,7 +33,7 @@ export default function TaskProgress() {
 
       {/* プログレス円 */}
       <div className="relative w-32 h-32 mx-auto mb-6">
-        <svg className="w-full h-full">
+        <svg className="w-full h-full transform -rotate-90">
           <circle
             className="text-gray-200"
             strokeWidth="10"
@@ -44,7 +44,7 @@ export default function TaskProgress() {
             cy="64"
           />
           <circle
-            className="text-blue-500"
+            className="text-blue-500 transition-all duration-700 ease-out"
             strokeWidth="10"
             strokeDasharray="314"
             strokeDashoffset={314 - (314 * progress) / 100}
@@ -55,11 +55,13 @@ export default function TaskProgress() {
             cx="64"
             cy="64"
           />
+
         </svg>
         <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-lg font-semibold">
           {progress}%
         </div>
       </div>
+
 
       {/* タスクリスト */}
       <h3 className="text-lg font-semibold mb-2">やるべきタスク</h3>
@@ -68,14 +70,22 @@ export default function TaskProgress() {
           <li
             key={task.id}
             onClick={() => toggleTask(task.id)}
-            className={`cursor-pointer px-4 py-2 rounded-md border ${
+            className={`cursor-pointer px-4 py-3 rounded-xl shadow-sm border border-gray-300 transition duration-200 ${
               task.completed
-                ? 'bg-green-100 text-green-700 line-through'
-                : 'bg-gray-100 hover:bg-gray-200'
+                ? 'bg-gradient-to-r from-green-200 to-green-100 text-green-800'
+                : 'bg-white hover:bg-blue-50'
             }`}
           >
-            {task.title}
+            <div className="flex items-center justify-between">
+              <span>{task.title}</span>
+              <span className={`text-sm font-semibold ${
+                task.completed ? 'text-green-600' : 'text-gray-400'
+              }`}>
+                {task.completed ? '✔ 完了' : '未完了'}
+              </span>
+            </div>
           </li>
+
         ))}
       </ul>
     </div>
