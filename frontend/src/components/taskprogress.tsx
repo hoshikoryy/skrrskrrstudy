@@ -11,6 +11,8 @@ export default function TaskProgress() {
     { id: 1, title: '資料作成', completed: true },
     { id: 2, title: 'ミーティング参加', completed: false },
     { id: 3, title: 'レビュー対応', completed: false },
+    { id: 4, title: 'メール作成', completed: false },
+    { id: 5, title: 'コード作成', completed: false },
   ]);
 
   const completedCount = tasks.filter(task => task.completed).length;
