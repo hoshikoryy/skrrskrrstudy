@@ -3,7 +3,8 @@ import { DynamoDBDocumentClient, ScanCommand } from "@aws-sdk/lib-dynamodb";
 import { User } from "../models/user";
 import { License } from "../models/license"; // License型の定義パスに合わせてください
 import { Task } from "../models/task";     // Task型の定義パスに合わせてください
-
+import { Progress } from "../models/progress";
+import { Studying } from "../models/studying";
 // 環境変数に応じて設定を切り替え
 const isDevelopment = process.env.NODE_ENV === "development";
 
@@ -19,6 +20,8 @@ const docClient = DynamoDBDocumentClient.from(dbClient);
 const USER_TABLE_NAME = "user_table";
 const LICENSE_TABLE_NAME ="license_table"
 const TASK_TABLE_NAME = "task_table"
+const PROGRESS_TABLE_NAME = "progress_table"
+const STUDYING_TABLE_NAME = "studying_table"
 
 /**
  * すべてのユーザーを取得する
@@ -71,6 +74,43 @@ export async function getAllTasks(): Promise<Task[]> {
   try {
     const response = await docClient.send(command);
     return (response.Items as Task[]) || []; // Task[]としてアサーション
+  } catch (error) {
+    throw new Error("Failed to fetch tasks from DynamoDB", { cause: error });
+  }
+}
+
+
+/**
+ * すべての進行中タスクを取得する
+ * @returns DynamoDBから取得したタスクオブジェクトの配列、または空の配列
+ * @throws Error DynamoDBからのタスク取得に失敗した場合
+ */
+export async function getAllProgress(): Promise<Progress[]> {
+  const command = new ScanCommand({
+    TableName: PROGRESS_TABLE_NAME, // タスクテーブル名を使用
+  });
+
+  try {
+    const response = await docClient.send(command);
+    return (response.Items as Progress[]) || []; // Task[]としてアサーション
+  } catch (error) {
+    throw new Error("Failed to fetch tasks from DynamoDB", { cause: error });
+  }
+}
+
+/**
+ * すべての進行中タスクを取得する
+ * @returns DynamoDBから取得したタスクオブジェクトの配列、または空の配列
+ * @throws Error DynamoDBからのタスク取得に失敗した場合
+ */
+export async function getAllStudying(): Promise<Studying[]> {
+  const command = new ScanCommand({
+    TableName: STUDYING_TABLE_NAME, // タスクテーブル名を使用
+  });
+
+  try {
+    const response = await docClient.send(command);
+    return (response.Items as Studying[]) || []; // Task[]としてアサーション
   } catch (error) {
     throw new Error("Failed to fetch tasks from DynamoDB", { cause: error });
   }

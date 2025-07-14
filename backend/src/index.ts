@@ -5,7 +5,12 @@ import { cors } from "hono/cors";
 import { getAllUsers } from "./services/dynamoDBService";
 import { getAllLicenses } from "./services/dynamoDBService";
 import { getAllTasks } from "./services/dynamoDBService";
+import { getAllStudying } from "./services/dynamoDBService";
+import { getAllProgress } from "./services/dynamoDBService";
+import { insertProgress } from "./services/insertProgress";
 import { getTemplateTasks } from "./services/makeTemplateTask";
+import { getUserByEmail } from "./services/userService";
+// userId確認
 import { serve } from "@hono/node-server";
 import { Youch } from "youch";
 import { consola } from "consola";
@@ -37,12 +42,55 @@ app.get("/tasks", async (c) => {
   const tasks = await getAllTasks();
   return c.json(tasks);
 });
+app.get("/progress", async (c) => {
+  const tasks = await getAllProgress();
+  return c.json(tasks);
+});
+app.get("/studying", async (c) => {
+  const studys = await getAllStudying();
+  return c.json(studys);
+});
+
 app.get("/templates", async (c) => {
   // 例http://localhost:3000/templates?lisenceId=現在のAWSのIDで試す
   const licenseId = c.req.query("lisenceId")
   const tasks = await getTemplateTasks(licenseId);
   return c.json(tasks);
 });
+
+app.get("/insert_P", async (c) => {
+  // 例: http://localhost:3000/insert_P?lisenceId=AWSのID&userId=該当userのID
+  const licenseId = c.req.query("lisenceId")
+  const userId = c.req.query("userId")
+  const result = await insertProgress({ licenseId: licenseId, userId: userId });
+  return c.json(result);
+});
+
+app.post("/login", async (c) => {
+  try {
+    const { email, password } = await c.req.json();
+
+    if (!email || !password) {
+      return c.json({ success: false, message: "メールアドレスとパスワードは必須です。" }, 400);
+    }
+
+    const user = await getUserByEmail(email);
+
+    if (!user) {
+      return c.json({ success: false, message: "ユーザーが見つかりません。" }, 404);
+    }
+
+    if (user.password !== password) {
+      return c.json({ success: false, message: "パスワードが違います。" }, 401);
+    }
+
+    return c.json({ success: true, message: "ログイン成功", user: { userId: user.userId, email: user.email } });
+  } catch (error) {
+    console.error(error);
+    return c.json({ success: false, message: "サーバーエラー" }, 500);
+  }
+});
+
 
 // エラーが発生した場合のハンドラ（）
 app.onError(async (error, c) => {
