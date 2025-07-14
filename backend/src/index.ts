@@ -3,6 +3,9 @@ import { HTTPException } from "hono/http-exception";
 import { handle } from "hono/aws-lambda";
 import { cors } from "hono/cors";
 import { getAllUsers } from "./services/dynamoDBService";
+import { getAllLicenses } from "./services/dynamoDBService";
+import { getAllTasks } from "./services/dynamoDBService";
+import { getTemplateTasks } from "./services/makeTemplateTask";
 import { serve } from "@hono/node-server";
 import { Youch } from "youch";
 import { consola } from "consola";
@@ -25,6 +28,20 @@ app.get("/", (c) => {
 app.get("/users", async (c) => {
   const users = await getAllUsers();
   return c.json(users);
+});
+app.get("/licenses", async (c) => {
+  const licenses = await getAllLicenses();
+  return c.json(licenses);
+});
+app.get("/tasks", async (c) => {
+  const tasks = await getAllTasks();
+  return c.json(tasks);
+});
+app.get("/templates", async (c) => {
+  // 例http://localhost:3000/templates?lisenceId=現在のAWSのIDで試す
+  const licenseId = c.req.query("lisenceId")
+  const tasks = await getTemplateTasks(licenseId);
+  return c.json(tasks);
 });
 
 // エラーが発生した場合のハンドラ（）
