@@ -28,7 +28,7 @@ export default function Login() {
         console.log('ユーザーデータ:', data.user.userId);
         // 必要ならここでlocalStorageやグローバルステートに保存
         saveUserId(data.user.userId);
-        navigate('/IDcheck'); 
+        navigate('/License_choice'); // ログイン成功後のリダイレクト
       } else {
         setMessage(data.message || 'ログイン失敗');
       }
