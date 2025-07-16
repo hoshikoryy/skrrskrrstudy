@@ -1,9 +1,12 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { saveUserId } from '../hooks/userId';
 
 export default function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [message, setMessage] = useState('');
+  const navigate = useNavigate();
 
   // フォーム送信時のハンドラ
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -22,8 +25,11 @@ export default function Login() {
 
       if (res.ok && data.success) {
         setMessage(`ログイン成功！ようこそ ${data.user.email}`);
-        console.log('ユーザーデータ:', data.user);
+        console.log('ユーザーデータ:', data.user.userId);
         // 必要ならここでlocalStorageやグローバルステートに保存
+        saveUserId(data.user.userId);
+        alert(`ログイン成功！ユーザーID: ${data.user.userId}`);
+        navigate('/IDcheck'); 
       } else {
         setMessage(data.message || 'ログイン失敗');
       }
