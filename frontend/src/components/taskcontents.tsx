@@ -11,7 +11,7 @@ export default function TaskList() {
   const [resultMessage, setResultMessage] = useState("");
 
   const handleRegister = async () => {
-    const userId = "user-123";
+    const userId = "7cbe6de5-ff13-44ea-860e-9da6e00b6a0e";
     const licenseId = "license-aws";
 
     setLoading(true);
