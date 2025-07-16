@@ -28,7 +28,6 @@ export default function Login() {
         console.log('ユーザーデータ:', data.user.userId);
         // 必要ならここでlocalStorageやグローバルステートに保存
         saveUserId(data.user.userId);
-        alert(`ログイン成功！ユーザーID: ${data.user.userId}`);
         navigate('/IDcheck'); 
       } else {
         setMessage(data.message || 'ログイン失敗');

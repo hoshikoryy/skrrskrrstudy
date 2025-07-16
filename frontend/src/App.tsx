@@ -6,7 +6,7 @@ import LicenseChoice from './components/license_choice.tsx';
 import Profile from './components/IDcheck.tsx';
 
 const navItems = [
-  { path: '/login', label: 'ログイン' },
+  { path: '/', label: 'ログイン' },
   { path: '/License_choice', label: '資格選択' },
   { path: '/about', label: 'タスクリスト' },
   { path: '/task', label: 'タスク進捗' },
@@ -40,7 +40,7 @@ export default function App() {
         {/* ルート表示部分 */}
         <main className="px-4">
           <Routes>
-            <Route path="/login" element={<Login />} />
+            <Route path="/" element={<Login />} />
             <Route path="/License_choice" element={<LicenseChoice />} />
             <Route path="/about" element={<TaskList />} />
             <Route path="/task" element={<TaskProgress />} />
