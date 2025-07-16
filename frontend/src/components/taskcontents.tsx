@@ -11,7 +11,7 @@ export default function TaskList() {
   const [resultMessage, setResultMessage] = useState("");
 
   const handleRegister = async () => {
-    const userId = "7cbe6de5-ff13-44ea-860e-9da6e00b6a0e";
+    const userId = "1291787a-3f52-4975-bfc6-40f64f007714";
     const licenseId = "3df873dc-ea08-4ead-9b5e-9816fb9fe2e4";
 
     setLoading(true);
@@ -36,7 +36,7 @@ export default function TaskList() {
 
       // 🔹 ② 追加: GET /insert_P
       const insertPResponse = await fetch(
-        `http://localhost:3000/insert_P?licenseId=3df873dc-ea08-4ead-9b5e-9816fb9fe2e4&userId=7cbe6de5-ff13-44ea-860e-9da6e00b6a0e`
+        `http://localhost:3000/insert_P?licenseId=1291787a-3f52-4975-bfc6-40f64f007714&userId=7cbe6de5-ff13-44ea-860e-9da6e00b6a0e`
       );
 
       if (!insertPResponse.ok) {
