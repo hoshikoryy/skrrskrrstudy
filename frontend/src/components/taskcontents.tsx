@@ -1,3 +1,5 @@
+import { useState } from "react";
+
 const tasks = [
   { id: 1, title: '買い物に行く' },
   { id: 2, title: 'Reactの勉強' },
@@ -5,13 +7,47 @@ const tasks = [
 ];
 
 export default function TaskList() {
+  const [loading, setLoading] = useState(false);
+  const [resultMessage, setResultMessage] = useState("");
+
+  const handleRegister = async () => {
+    const userId = "user-123";
+    const licenseId = "license-aws";
+
+    setLoading(true);
+    setResultMessage("");
+
+    try {
+      const response = await fetch("http://localhost:3000/studying", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ userId, licenseId }),
+      });
+
+      const result = await response.json();
+
+      if (response.ok && result.success) {
+        setResultMessage(`✅ 登録成功: ID = ${result.data.studyingId}`);
+      } else {
+        setResultMessage(`⚠️ 登録失敗: ${result.message}`);
+      }
+    } catch (error) {
+      console.error("通信エラー:", error);
+      setResultMessage("⚠️ 通信エラーが発生しました");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-100 dark:bg-gray-800">
       <div className="bg-white dark:bg-gray-900 p-8 rounded shadow-md w-full max-w-md">
         <h1 className="text-2xl font-bold text-center text-gray-800 dark:text-white mb-6 border-b pb-2">
           タスク一覧
         </h1>
-        <ul className="space-y-4">
+        <ul className="space-y-4 mb-6">
           {tasks.map((task) => (
             <li
               key={task.id}
@@ -21,6 +57,22 @@ export default function TaskList() {
             </li>
           ))}
         </ul>
+
+        {/* 登録ボタン */}
+        <div className="text-center">
+          <button
+            onClick={handleRegister}
+            className="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-6 py-2 rounded shadow transition-colors disabled:opacity-50"
+            disabled={loading}
+          >
+            {loading ? "登録中..." : "登録"}
+          </button>
+          {resultMessage && (
+            <p className="mt-4 text-sm text-gray-700 dark:text-gray-300">
+              {resultMessage}
+            </p>
+          )}
+        </div>
       </div>
     </div>
   );

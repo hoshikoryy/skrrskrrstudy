@@ -1,3 +1,4 @@
+
 import { useState } from 'react';
 
 type Task = {
@@ -95,6 +96,7 @@ const getStrokeColor = (progress: number) => {
         >
           {progress}%
         </div>
+
       </div>
 
       {/* タスクリスト */}
@@ -119,6 +121,7 @@ const getStrokeColor = (progress: number) => {
               </span>
             </div>
           </li>
+
         ))}
       </ul>
     </div>

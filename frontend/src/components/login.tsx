@@ -64,6 +64,7 @@ export default function Login() {
               required
             />
           </div>
+          
           <button
             type="submit"
             className="w-full bg-blue-500 hover:bg-blue-600 text-white py-2 rounded"
