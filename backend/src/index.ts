@@ -11,6 +11,8 @@ import { insertProgress } from "./services/insertProgress";
 import { getTemplateTasks } from "./services/makeTemplateTask";
 import { getUserByEmail } from "./services/userService";
 // userId確認
+import { insertStudying } from "./services/insertStudying";
+// StudyingTableへのデータ追加用
 import { serve } from "@hono/node-server";
 import { Youch } from "youch";
 import { consola } from "consola";
@@ -88,6 +90,22 @@ app.post("/login", async (c) => {
   } catch (error) {
     console.error(error);
     return c.json({ success: false, message: "サーバーエラー" }, 500);
+  }
+});
+
+app.post("/studying", async (c) => {
+  try {
+    const { userId, licenseId } = await c.req.json();
+
+    if (!userId || !licenseId) {
+      return c.json({ success: false, message: "userIdとlicenseIdは必須です。" }, 400);
+    }
+
+    const result = await insertStudying({ userId, licenseId });
+    return c.json({ success: true, message: "挿入成功", data: result });
+  } catch (error) {
+    console.error("Error inserting studying:", error);
+    return c.json({ success: false, message: "挿入に失敗しました。" }, 500);
   }
 });
 
