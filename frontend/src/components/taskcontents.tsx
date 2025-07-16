@@ -12,12 +12,13 @@ export default function TaskList() {
 
   const handleRegister = async () => {
     const userId = "7cbe6de5-ff13-44ea-860e-9da6e00b6a0e";
-    const licenseId = "license-aws";
+    const licenseId = "3df873dc-ea08-4ead-9b5e-9816fb9fe2e4";
 
     setLoading(true);
     setResultMessage("");
 
     try {
+      // 🔹 ① POST /studying
       const response = await fetch("http://localhost:3000/studying", {
         method: "POST",
         headers: {
@@ -28,11 +29,26 @@ export default function TaskList() {
 
       const result = await response.json();
 
-      if (response.ok && result.success) {
-        setResultMessage(`✅ 登録成功: ID = ${result.data.studyingId}`);
-      } else {
+      if (!response.ok || !result.success) {
         setResultMessage(`⚠️ 登録失敗: ${result.message}`);
+        return;
       }
+
+      // 🔹 ② 追加: GET /insert_P
+      const insertPResponse = await fetch(
+        `http://localhost:3000/insert_P?licenseId=3df873dc-ea08-4ead-9b5e-9816fb9fe2e4&userId=7cbe6de5-ff13-44ea-860e-9da6e00b6a0e`
+      );
+
+      if (!insertPResponse.ok) {
+        setResultMessage("⚠️ insert_P 呼び出しに失敗しました");
+        return;
+      }
+
+      const insertPResult = await insertPResponse.json(); // JSON を期待している場合
+      console.log("insert_P 結果:", insertPResult);
+
+      // 🔹 成功表示
+      setResultMessage(`✅ 登録成功: ID = ${result.data.studyingId}`);
     } catch (error) {
       console.error("通信エラー:", error);
       setResultMessage("⚠️ 通信エラーが発生しました");
