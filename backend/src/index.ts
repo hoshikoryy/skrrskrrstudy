@@ -9,7 +9,7 @@ import { getAllStudying } from "./services/dynamoDBService";
 import { getAllProgress } from "./services/dynamoDBService";
 import { insertProgress } from "./services/insertProgress";
 import { getTemplateTasks } from "./services/makeTemplateTask";
-import { getUserByEmail } from "./services/userService";
+import { getUserByEmail } from "./services/confirmUser";
 // userId確認
 import { insertStudying } from "./services/insertStudying";
 // StudyingTableへのデータ追加用
