@@ -10,6 +10,7 @@
     "db:setup_r": "bash -ex scripts/shell/db-setup_remote.sh",
     "db:setup_l": "bash -ex scripts/shell/db-setup_local.sh",
     "db:seed": "NODE_ENV=development tsx src/scripts/seedData.ts",
+    "db:seedishii": "NODE_ENV=development tsx src/scripts/seedishiiData.ts",
     "db:delete-all": "NODE_ENV=development tsx src/scripts/deleteAllTables.ts",
     "db:reset": "bash -ex scripts/shell/db-reset.sh",
     "db:admin": "dynamodb-admin --dynamo-endpoint=http://localhost:8000",

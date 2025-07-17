@@ -13,6 +13,8 @@ import { getUserByEmail } from "./services/userService";
 // userId確認
 import { insertStudying } from "./services/insertStudying";
 // StudyingTableへのデータ追加用
+import { updateProgressCompleted } from "./services/progressService";
+// updateProgressCompleted
 import { serve } from "@hono/node-server";
 import { Youch } from "youch";
 import { consola } from "consola";
@@ -108,6 +110,23 @@ app.post("/studying", async (c) => {
     return c.json({ success: false, message: "挿入に失敗しました。" }, 500);
   }
 });
+
+app.put("/progress/update", async (c) => {
+  const body = await c.req.json();
+  const { progressId, completed } = body;
+
+  if (!progressId || typeof completed !== "boolean") {
+    return c.json({ error: "Invalid input" }, 400);
+  }
+
+  try {
+    await updateProgressCompleted(progressId, completed);
+    return c.json({ message: "Progress updated successfully" });
+  } catch (err) {
+    console.error("Update error:", err);
+    return c.json({ error: "Failed to update progress" }, 500);
+  }
+}); 
 
 
 // エラーが発生した場合のハンドラ（）
