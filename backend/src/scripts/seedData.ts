@@ -1,6 +1,11 @@
 import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
 import { DynamoDBDocumentClient, PutCommand } from "@aws-sdk/lib-dynamodb";
 import { v4 as uuidv4 } from "uuid";
+import { users } from "./testData/user_table";
+import { licenses } from "./testData/license_table";
+import { tasks } from "./testData/task_table";
+import { talks } from "./testData/talk_table";
+
 
 // DynamoDBクライアントの初期化（ローカル用）
 const dbClient = new DynamoDBClient({
@@ -11,68 +16,12 @@ const dbClient = new DynamoDBClient({
 const docClient = DynamoDBDocumentClient.from(dbClient);
 
 // ダミーユーザーデータ
-const users = [
-  {
-    userId: uuidv4(),
-    email: "aaa@example.com",
-    password: "aaaaa",
-  },  {
-    userId: uuidv4(),
-    email: "bbb@example.com",
-    password: "bbbbb",
-  },  {
-    userId: uuidv4(),
-    email: "ccc@example.com",
-    password: "ccccc",
-  },  {
-    userId: uuidv4(),
-    email: "ddd@example.com",
-    password: "ddddd",
-  }
-];
-
-const licenses = [
-  {
-    licenseId: uuidv4(),
-    category: "AWS",
-    licenseName: "クラウドプラクティショナー"
-  }
-]
 
 
-const tasks = [
-  {
-    taskId: uuidv4(),
-    licenseId: licenses[0].licenseId, // これはlicensesのデータを参照
-    taskName: "WEB1章学ぶ",
-    contents: "動画視聴",
-    template: true,
-  },  {
-    taskId: uuidv4(),
-    licenseId: licenses[0].licenseId, // これはlicensesのデータを参照
-    taskName: "WEB1章解く",
-    contents: "過去問解く",
-    template: true,
-  },  {
-    taskId: uuidv4(),
-    licenseId: licenses[0].licenseId, // これはlicensesのデータを参照
-    taskName: "WEB2章学ぶ",
-    contents: "動画視聴",
-    template: true,
-  },  {
-    taskId: uuidv4(),
-    licenseId: licenses[0].licenseId, // これはlicensesのデータを参照
-    taskName: "WEB2章解く",
-    contents: "過去問解く",
-    template: true,
-  },  {
-    taskId: uuidv4(),
-    licenseId: licenses[0].licenseId, // これはlicensesのデータを参照
-    taskName: "本1章解く",
-    contents: "はじめに",
-    template: false,
-  }
-]
+
+
+
+
 
 // studyings と progresses はデータ投入がないため、そのままにしておきます
 const studying: any[] = []; // 型定義があればより良いです
