@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import type { Progress } from "../types/progress";
+import type { Task } from "../types/task";
 import {
   PieChart,
   Pie,
@@ -7,14 +8,6 @@ import {
   ResponsiveContainer,
   Label,
 } from "recharts";
-
-interface Task {
-  taskId: string;
-  taskName: string;
-  contents: string;
-  licenseId: string;
-  template: boolean;
-}
 
 export default function ProgressManager() {
   const [progressList, setProgressList] = useState<Progress[]>([]);
@@ -51,7 +44,10 @@ export default function ProgressManager() {
     }
   };
 
-  const toggleCompleted = async (progressId: string, currentCompleted: boolean) => {
+  const toggleCompleted = async (
+    progressId: string,
+    currentCompleted: boolean
+  ) => {
     try {
       const response = await fetch("http://localhost:3000/progress/update", {
         method: "PUT",
@@ -74,68 +70,91 @@ export default function ProgressManager() {
 
   const completedCount = progressList.filter((p) => p.completed).length;
   const totalCount = progressList.length;
-  const percent = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
+  const percent =
+    totalCount > 0
+      ? Math.round((completedCount / totalCount) * 100)
+      : 0;
 
   const chartData = [
     { name: "完了", value: completedCount },
     { name: "未完了", value: totalCount - completedCount },
   ];
 
-  const COLORS = ["#34d399", "#e5e7eb"];
+  const COLORS = ["#34d399", "#e5e7eb"]; // 緑とグレー
 
-  if (loading) return <div>読み込み中...</div>;
-  if (error) return <div>エラー: {error}</div>;
+  if (loading) return <div className="text-center mt-10">読み込み中...</div>;
+  if (error) return <div className="text-center mt-10 text-red-500">エラー: {error}</div>;
 
   return (
-    <div className="p-4 max-w-2xl mx-auto">
-      <h2 className="text-xl font-bold mb-4">進捗管理</h2>
+    <div className="p-4 max-w-2xl mx-auto font-sans">
+      <h2 className="text-2xl font-bold text-center mb-6 text-gray-800">
+        📊 進捗ダッシュボード
+      </h2>
 
-      <div className="flex justify-center mb-6">
-        <ResponsiveContainer width="80%" height={200}>
-          <PieChart>
-            <Pie
-              data={chartData}
-              innerRadius={60}
-              outerRadius={80}
-              dataKey="value"
-            >
-              {chartData.map((entry, index) => (
-                <Cell key={`cell-${index}`} fill={COLORS[index]} />
-              ))}
-              <Label
-                value={`${percent}%`}
-                position="center"
-                fill="#111"
-                fontSize={20}
-              />
-            </Pie>
-          </PieChart>
-        </ResponsiveContainer>
+      {/* グラフカード */}
+      <div className="bg-white shadow-md rounded-xl p-6 mb-8">
+        <h3 className="text-lg font-semibold text-gray-700 mb-4 text-center">
+          タスク進捗率
+        </h3>
+        <div className="flex justify-center">
+          <ResponsiveContainer width="80%" height={200}>
+            <PieChart>
+              <Pie
+                data={chartData}
+                innerRadius={60}
+                outerRadius={80}
+                dataKey="value"
+              >
+                {chartData.map((entry, index) => (
+                  <Cell key={`cell-${index}`} fill={COLORS[index]} />
+                ))}
+                <Label
+                  value={`${percent}%`}
+                  position="center"
+                  fill="#111"
+                  fontSize={20}
+                />
+              </Pie>
+            </PieChart>
+          </ResponsiveContainer>
+        </div>
       </div>
 
-      <ul className="space-y-2">
-        {progressList.map((p) => {
-          const task = tasks.find((t) => t.taskId === p.taskId);
-          return (
-            <li
-              key={p.progressId}
-              className="flex items-center justify-between bg-gray-100 p-3 rounded-md"
-            >
-              <span>
-                タスク:{" "}
-                <strong>{task ? task.taskName : p.taskId}</strong> -{" "}
-                {p.completed ? "✅ 完了" : "⏳ 未完了"}
-              </span>
-              <button
-                className="px-3 py-1 text-sm bg-blue-500 text-white rounded hover:bg-blue-600"
-                onClick={() => toggleCompleted(p.progressId, p.completed)}
+      {/* ToDoリスト */}
+      <div className="bg-white shadow-md rounded-xl p-6">
+        <h3 className="text-lg font-semibold mb-4 text-gray-800">
+          ✅ タスクリスト
+        </h3>
+        <ul className="space-y-3">
+          {progressList.map((p) => {
+            const task = tasks.find((t) => t.taskId === p.taskId);
+            return (
+              <li
+                key={p.progressId}
+                className={`flex items-center justify-between p-3 rounded-lg transition-all duration-200 ${
+                  p.completed
+                    ? "bg-gray-200 text-gray-500 line-through"
+                    : "bg-blue-50 text-gray-800"
+                }`}
               >
-                {p.completed ? "未完了に戻す" : "完了にする"}
-              </button>
-            </li>
-          );
-        })}
-      </ul>
+                <span className="text-sm">
+                  <strong>{task ? task.taskName : p.taskId}</strong>
+                </span>
+                <button
+                  className={`px-3 py-1 text-xs rounded-md transition-colors ${
+                    p.completed
+                      ? "bg-gray-400 hover:bg-gray-500 text-white"
+                      : "bg-blue-500 hover:bg-blue-600 text-white"
+                  }`}
+                  onClick={() => toggleCompleted(p.progressId, p.completed)}
+                >
+                  {p.completed ? "未完了に戻す" : "完了にする"}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
     </div>
   );
 }
