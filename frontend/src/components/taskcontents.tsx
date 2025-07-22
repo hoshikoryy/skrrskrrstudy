@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import  {useState} from "react";
 
 const tasks = [
   { id: 1, title: '買い物に行く' },

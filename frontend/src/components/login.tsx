@@ -13,7 +13,7 @@ export default function Login() {
     e.preventDefault();
 
     try {
-      const res = await fetch('http://localhost:3000/login', {
+      const res = await fetch('https://usf9kjgztb.execute-api.ap-northeast-1.amazonaws.com/login', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
