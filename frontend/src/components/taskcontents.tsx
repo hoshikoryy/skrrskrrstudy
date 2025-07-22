@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { getUserId } from "../hooks/userId";
 import { getLicenseId } from "../hooks/LicenseId";
 import { useNavigate } from 'react-router-dom';
+import { BASE_URL } from "../types/url";
 
 interface Task {
   taskName: string;
@@ -18,7 +19,7 @@ export default function RegisterAndTaskList() {
 
   const fetchTasks = async (licenseId: string) => {
     try {
-      const res = await fetch(`http://localhost:3000/templates?lisenceId=${licenseId}`);
+      const res = await fetch(`${BASE_URL}/templates?lisenceId=${licenseId}`);
       if (!res.ok) throw new Error("タスクの取得に失敗しました");
       const data = await res.json();
       setTasks(data);
@@ -44,7 +45,7 @@ export default function RegisterAndTaskList() {
 
     try {
       // POST /studying
-      const response = await fetch("http://localhost:3000/studying", {
+      const response = await fetch(`${BASE_URL}/studying`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -62,7 +63,7 @@ export default function RegisterAndTaskList() {
 
       // GET /insert_P
       const insertPResponse = await fetch(
-        `http://localhost:3000/insert_P?lisenceId=${licenseId}&userId=${userId}`
+        `${BASE_URL}/insert_P?lisenceId=${licenseId}&userId=${userId}`
       );
 
       if (!insertPResponse.ok) {

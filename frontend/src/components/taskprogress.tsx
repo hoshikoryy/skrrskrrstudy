@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { Progress } from "../types/progress";
 import type { Task } from "../types/task";
+import { BASE_URL } from "../types/url";
 import {
   PieChart,
   Pie,
@@ -22,7 +23,7 @@ export default function ProgressManager() {
 
   const fetchProgress = async () => {
     try {
-      const res = await fetch("http://localhost:3000/progress");
+      const res = await fetch(`${BASE_URL}/progress`);
       if (!res.ok) throw new Error("通信エラー(progress)");
       const data = await res.json();
       setProgressList(data);
@@ -35,7 +36,7 @@ export default function ProgressManager() {
 
   const fetchTasks = async () => {
     try {
-      const res = await fetch("http://localhost:3000/tasks");
+      const res = await fetch(`${BASE_URL}/tasks`);
       if (!res.ok) throw new Error("通信エラー(tasks)");
       const data = await res.json();
       setTasks(data);
@@ -49,7 +50,7 @@ export default function ProgressManager() {
     currentCompleted: boolean
   ) => {
     try {
-      const response = await fetch("http://localhost:3000/progress/update", {
+      const response = await fetch(`${BASE_URL}/progress/update`, {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from 'react-router-dom';
 import { saveLicenseId } from '../hooks/LicenseId';
+import { BASE_URL } from "../types/url";
 
 type License = {
   licenseId: string;
@@ -17,7 +18,7 @@ const LicenseChoice: React.FC = () => {
   useEffect(() => {
     const fetchLicenses = async () => {
       try {
-        const response = await fetch("http://localhost:3000/licenses");
+        const response = await fetch(`${BASE_URL}/licenses`);
         if (!response.ok) throw new Error("サーバーからの取得に失敗しました");
         const data = await response.json();
         setLicenses(data);
