@@ -1,129 +1,161 @@
+import { useEffect, useState } from "react";
+import type { Progress } from "../types/progress";
+import type { Task } from "../types/task";
+import { BASE_URL } from "../types/url";
+import {
+  PieChart,
+  Pie,
+  Cell,
+  ResponsiveContainer,
+  Label,
+} from "recharts";
 
-import { useState } from 'react';
+export default function ProgressManager() {
+  const [progressList, setProgressList] = useState<Progress[]>([]);
+  const [tasks, setTasks] = useState<Task[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-type Task = {
-  id: number;
-  title: string;
-  completed: boolean;
-};
+  useEffect(() => {
+    fetchProgress();
+    fetchTasks();
+  }, []);
 
-export default function TaskProgress() {
-  const [tasks, setTasks] = useState<Task[]>([
-    { id: 1, title: '資料作成', completed: true },
-    { id: 2, title: 'ミーティング参加', completed: false },
-    { id: 3, title: 'レビュー対応', completed: false },
-    { id: 4, title: 'メール作成', completed: false },
-    { id: 5, title: 'コード作成', completed: false },
-    { id: 6, title: '営業', completed: false },
-    { id: 7, title: '挨拶', completed: false },
-    { id: 8, title: '荷物整理', completed: false },
-    { id: 9, title: '環境構築', completed: false },
-    { id: 10, title: '掃除', completed: false },
-    { id: 11, title: '昼休憩', completed: false },
-  ]);
-
-  const completedCount = tasks.filter(task => task.completed).length;
-  const totalCount = tasks.length;
-  const progress = totalCount === 0 ? 0 : Math.round((completedCount / totalCount) * 100);
-
-  const toggleTask = (id: number) => {
-    setTasks(prev =>
-      prev.map(task =>
-        task.id === id ? { ...task, completed: !task.completed } : task
-      )
-    );
+  const fetchProgress = async () => {
+    try {
+      const res = await fetch(`${BASE_URL}/progress`);
+      if (!res.ok) throw new Error("通信エラー(progress)");
+      const data = await res.json();
+      setProgressList(data);
+    } catch (e: any) {
+      setError(e.message);
+    } finally {
+      setLoading(false);
+    }
   };
 
-  // 進捗に応じて色を返す関数（Tailwindクラス用）
-const getProgressColor = (progress: number) => {
-  if (progress === 100) return 'text-blue-800';     // 濃い青
-  if (progress >= 90) return 'text-sky-500';        // 水色
-  if (progress >= 80) return 'text-purple-500';     // 紫
-  if (progress >= 70) return 'text-green-500';      // 緑
-  if (progress >= 60) return 'text-lime-500';       // 黄緑
-  if (progress >= 50) return 'text-yellow-500';     // 黄色
-  if (progress >= 40) return 'text-orange-500';     // オレンジ
-  if (progress >= 30) return 'text-pink-500';       // ピンク
-  if (progress >= 15) return 'text-red-400';        // 明るい赤
-  return 'text-black';                            // 黒
-};
+  const fetchTasks = async () => {
+    try {
+      const res = await fetch(`${BASE_URL}/tasks`);
+      if (!res.ok) throw new Error("通信エラー(tasks)");
+      const data = await res.json();
+      setTasks(data);
+    } catch (e: any) {
+      setError(e.message);
+    }
+  };
 
-const getStrokeColor = (progress: number) => {
-  if (progress === 100) return '#1e3a8a';   // 濃い青
-  if (progress >= 90) return '#0ea5e9';     // 水色
-  if (progress >= 80) return '#8b5cf6';     // 紫
-  if (progress >= 70) return '#22c55e';     // 緑
-  if (progress >= 60) return '#84cc16';     // 黄緑
-  if (progress >= 50) return '#eab308';     // 黄色
-  if (progress >= 40) return '#f97316';     // オレンジ
-  if (progress >= 30) return '#ec4899';     // ピンク
-  if (progress >= 15) return '#f87171';     // 明るい赤
-  return 'text-black';                         // 黒
-};
+  const toggleCompleted = async (
+    progressId: string,
+    currentCompleted: boolean
+  ) => {
+    try {
+      const response = await fetch(`${BASE_URL}/progress/update`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          progressId,
+          completed: !currentCompleted,
+        }),
+      });
 
+      if (!response.ok) throw new Error("更新に失敗しました");
+
+      fetchProgress(); // 再取得
+    } catch (e: any) {
+      alert("エラー: " + e.message);
+    }
+  };
+
+  const completedCount = progressList.filter((p) => p.completed).length;
+  const totalCount = progressList.length;
+  const percent =
+    totalCount > 0
+      ? Math.round((completedCount / totalCount) * 100)
+      : 0;
+
+  const chartData = [
+    { name: "完了", value: completedCount },
+    { name: "未完了", value: totalCount - completedCount },
+  ];
+
+  const COLORS = ["#34d399", "#e5e7eb"]; // 緑とグレー
+
+  if (loading) return <div className="text-center mt-10">読み込み中...</div>;
+  if (error) return <div className="text-center mt-10 text-red-500">エラー: {error}</div>;
 
   return (
-    <div className="max-w-md mx-auto p-6 bg-white rounded-2xl shadow-md mt-10">
-      <h2 className="text-xl font-bold text-center mb-4">タスク進捗</h2>
+    <div className="p-4 max-w-2xl mx-auto font-sans">
+      <h2 className="text-2xl font-bold text-center mb-6 text-gray-800">
+        📊 進捗ダッシュボード
+      </h2>
 
-      {/* プログレス円 */}
-      <div className="relative w-32 h-32 mx-auto mb-6">
-        <svg className="w-full h-full transform -rotate-90">
-          <circle
-            className="text-gray-200"
-            strokeWidth="10"
-            stroke="currentColor"
-            fill="transparent"
-            r="50"
-            cx="64"
-            cy="64"
-          />
-        <circle
-          strokeWidth="10"
-          strokeDasharray="314"
-          strokeDashoffset={314 - (314 * progress) / 100}
-          strokeLinecap="round"
-          stroke={getStrokeColor(progress)}
-          fill="transparent"
-          r="50"
-          cx="64"
-          cy="64"
-          style={{ transition: 'stroke-dashoffset 0.7s ease-in-out, stroke 1.5s ease-in-out' }}
-        />
-        </svg>
-        <div
-          className={`absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-lg font-semibold ${getProgressColor(progress)}`}
-        >
-          {progress}%
+      {/* グラフカード */}
+      <div className="bg-white shadow-md rounded-xl p-6 mb-8">
+        <h3 className="text-lg font-semibold text-gray-700 mb-4 text-center">
+          タスク進捗率
+        </h3>
+        <div className="flex justify-center">
+          <ResponsiveContainer width="80%" height={200}>
+            <PieChart>
+              <Pie
+                data={chartData}
+                innerRadius={60}
+                outerRadius={80}
+                dataKey="value"
+              >
+                {chartData.map((entry, index) => (
+                  <Cell key={`cell-${index}`} fill={COLORS[index]} />
+                ))}
+                <Label
+                  value={`${percent}%`}
+                  position="center"
+                  fill="#111"
+                  fontSize={20}
+                />
+              </Pie>
+            </PieChart>
+          </ResponsiveContainer>
         </div>
-
       </div>
 
-      {/* タスクリスト */}
-      <h3 className="text-lg font-semibold mb-2">やるべきタスク</h3>
-      <ul className="space-y-2">
-        {tasks.map(task => (
-          <li
-            key={task.id}
-            onClick={() => toggleTask(task.id)}
-            className={`cursor-pointer px-4 py-3 rounded-xl shadow-sm border border-gray-300 transition duration-200 ${
-              task.completed
-                ? 'bg-gradient-to-r from-green-200 to-green-100 text-green-800'
-                : 'bg-white hover:bg-blue-50'
-            }`}
-          >
-            <div className="flex items-center justify-between">
-              <span>{task.title}</span>
-              <span className={`text-sm font-semibold ${
-                task.completed ? 'text-green-600' : 'text-gray-400'
-              }`}>
-                {task.completed ? '✔ 完了' : '未完了'}
-              </span>
-            </div>
-          </li>
-
-        ))}
-      </ul>
+      {/* ToDoリスト */}
+      <div className="bg-white shadow-md rounded-xl p-6">
+        <h3 className="text-lg font-semibold mb-4 text-gray-800">
+          ✅ タスクリスト
+        </h3>
+        <ul className="space-y-3">
+          {progressList.map((p) => {
+            const task = tasks.find((t) => t.taskId === p.taskId);
+            return (
+              <li
+                key={p.progressId}
+                className={`flex items-center justify-between p-3 rounded-lg transition-all duration-200 ${
+                  p.completed
+                    ? "bg-gray-200 text-gray-500 line-through"
+                    : "bg-blue-50 text-gray-800"
+                }`}
+              >
+                <span className="text-sm">
+                  <strong>{task ? task.taskName : p.taskId}</strong>
+                </span>
+                <button
+                  className={`px-3 py-1 text-xs rounded-md transition-colors ${
+                    p.completed
+                      ? "bg-gray-400 hover:bg-gray-500 text-white"
+                      : "bg-blue-500 hover:bg-blue-600 text-white"
+                  }`}
+                  onClick={() => toggleCompleted(p.progressId, p.completed)}
+                >
+                  {p.completed ? "未完了に戻す" : "完了にする"}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
     </div>
   );
 }

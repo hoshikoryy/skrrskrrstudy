@@ -2,7 +2,7 @@
 export interface Task {
   taskId: string;
   licenseId: string;
-  task_name: string;
+  taskName: string;
   contents: string;
-  completed: boolean;
+  template: boolean;
 }

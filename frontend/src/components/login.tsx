@@ -1,87 +1,106 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { saveUserId } from '../hooks/userId';
+import { BASE_URL } from "../types/url";
 
 export default function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [message, setMessage] = useState('');
+  const [isSuccess, setIsSuccess] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
 
-  // フォーム送信時のハンドラ
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    setIsLoading(true);
+    setMessage('');
+    setIsSuccess(false);
 
     try {
-      const res = await fetch('https://usf9kjgztb.execute-api.ap-northeast-1.amazonaws.com/login', {
+      const res = await fetch(`${BASE_URL}/login`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password }),
       });
 
       const data = await res.json();
 
       if (res.ok && data.success) {
-        setMessage(`ログイン成功！ようこそ ${data.user.email}`);
-        console.log('ユーザーデータ:', data.user.userId);
-        // 必要ならここでlocalStorageやグローバルステートに保存
+        setMessage(`ようこそ、${data.user.email} さん！`);
+        setIsSuccess(true);
         saveUserId(data.user.userId);
-        navigate('/License_choice'); // ログイン成功後のリダイレクト
+        setTimeout(() => navigate('/License_choice'), 1000);
       } else {
         setMessage(data.message || 'ログイン失敗');
+        setIsSuccess(false);
       }
     } catch (err) {
       console.error('通信エラー:', err);
       setMessage('通信エラーが発生しました');
+      setIsSuccess(false);
+    } finally {
+      setIsLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100 dark:bg-gray-800">
-      <div className="bg-white dark:bg-gray-900 p-8 rounded shadow-md w-full max-w-md">
-        <h1 className="text-2xl font-bold text-center text-gray-800 dark:text-white mb-6">
-          ログイン
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-tr from-indigo-100 via-purple-100 to-pink-200 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 transition-all duration-500">
+      <div className="bg-white dark:bg-gray-900 p-8 rounded-3xl shadow-2xl w-full max-w-sm">
+        <h1 className="text-3xl font-bold text-center text-gray-800 dark:text-white mb-8">
+          🌟 ログイン
         </h1>
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-6">
           <div>
-            <label className="block text-gray-700 dark:text-gray-300">
+            <label className="block text-sm text-gray-600 dark:text-gray-300 mb-2">
               メールアドレス
             </label>
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="mt-1 block w-full px-4 py-2 border rounded bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white"
-              required
-            />
+            <div className="relative">
+              <span className="absolute left-3 top-2 text-lg">📧</span>
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="pl-10 pr-4 py-2 w-full rounded-xl border border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-indigo-400 outline-none transition duration-200"
+                required
+              />
+            </div>
           </div>
           <div>
-            <label className="block text-gray-700 dark:text-gray-300">
+            <label className="block text-sm text-gray-600 dark:text-gray-300 mb-2">
               パスワード
             </label>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="mt-1 block w-full px-4 py-2 border rounded bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white"
-              required
-            />
+            <div className="relative">
+              <span className="absolute left-3 top-2 text-lg">🔒</span>
+              <input
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="pl-10 pr-4 py-2 w-full rounded-xl border border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-indigo-400 outline-none transition duration-200"
+                required
+              />
+            </div>
           </div>
-          
+
           <button
             type="submit"
-            className="w-full bg-blue-500 hover:bg-blue-600 text-white py-2 rounded"
+            className="w-full bg-indigo-500 hover:bg-indigo-600 text-white py-2 rounded-xl font-semibold text-sm tracking-wide transition-all duration-200 flex items-center justify-center"
+            disabled={isLoading}
           >
-            ログイン
+            {isLoading ? '⏳ ログイン中...' : 'ログイン'}
           </button>
         </form>
 
         {message && (
-          <p className="mt-4 text-center text-sm text-red-600 dark:text-red-400">
+          <div
+            className={`mt-6 px-4 py-3 rounded-xl text-sm text-center transition duration-300 ${
+              isSuccess
+                ? 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200'
+                : 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-200'
+            }`}
+          >
             {message}
-          </p>
+          </div>
         )}
       </div>
     </div>

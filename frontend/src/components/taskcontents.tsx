@@ -1,25 +1,51 @@
-import  {useState} from "react";
+import { useState, useEffect } from "react";
+import { getUserId } from "../hooks/userId";
+import { getLicenseId } from "../hooks/LicenseId";
+import { useNavigate } from 'react-router-dom';
+import { BASE_URL } from "../types/url";
 
-const tasks = [
-  { id: 1, title: '買い物に行く' },
-  { id: 2, title: 'Reactの勉強' },
-  { id: 3, title: '運動する' },
-];
+interface Task {
+  taskName: string;
+  contents: string;
+  template: boolean;
+}
 
-export default function TaskList() {
+export default function RegisterAndTaskList() {
   const [loading, setLoading] = useState(false);
   const [resultMessage, setResultMessage] = useState("");
+  const [tasks, setTasks] = useState<Task[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  const navigate = useNavigate();
+
+  const fetchTasks = async (licenseId: string) => {
+    try {
+      const res = await fetch(`${BASE_URL}/templates?lisenceId=${licenseId}`);
+      if (!res.ok) throw new Error("タスクの取得に失敗しました");
+      const data = await res.json();
+      setTasks(data);
+      setError(null);
+    } catch (e: any) {
+      setError(e.message);
+      setTasks([]);
+    }
+  };
 
   const handleRegister = async () => {
-    const userId = "1291787a-3f52-4975-bfc6-40f64f007714";
-    const licenseId = "3df873dc-ea08-4ead-9b5e-9816fb9fe2e4";
-
     setLoading(true);
     setResultMessage("");
 
+    const userId = getUserId();
+    const licenseId = getLicenseId();
+
+    if (!userId || !licenseId) {
+      setResultMessage("⚠️ userIdまたはlicenseIdが取得できません。");
+      setLoading(false);
+      return;
+    }
+
     try {
-      // 🔹 ① POST /studying
-      const response = await fetch("http://localhost:3000/studying", {
+      // POST /studying
+      const response = await fetch(`${BASE_URL}/studying`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -30,25 +56,30 @@ export default function TaskList() {
       const result = await response.json();
 
       if (!response.ok || !result.success) {
-        setResultMessage(`⚠️ 登録失敗: ${result.message}`);
+        setResultMessage(`⚠️ 登録失敗: ${result.message || "不明なエラー"}`);
+        setLoading(false);
         return;
       }
 
-      // 🔹 ② 追加: GET /insert_P
+      // GET /insert_P
       const insertPResponse = await fetch(
-        `http://localhost:3000/insert_P?licenseId=1291787a-3f52-4975-bfc6-40f64f007714&userId=7cbe6de5-ff13-44ea-860e-9da6e00b6a0e`
+        `${BASE_URL}/insert_P?lisenceId=${licenseId}&userId=${userId}`
       );
 
       if (!insertPResponse.ok) {
         setResultMessage("⚠️ insert_P 呼び出しに失敗しました");
+        setLoading(false);
         return;
       }
 
-      const insertPResult = await insertPResponse.json(); // JSON を期待している場合
+      const insertPResult = await insertPResponse.json();
       console.log("insert_P 結果:", insertPResult);
 
-      // 🔹 成功表示
       setResultMessage(`✅ 登録成功: ID = ${result.data.studyingId}`);
+      navigate('/task');
+
+      // 登録成功後タスク再取得
+      await fetchTasks(licenseId);
     } catch (error) {
       console.error("通信エラー:", error);
       setResultMessage("⚠️ 通信エラーが発生しました");
@@ -57,38 +88,50 @@ export default function TaskList() {
     }
   };
 
+  useEffect(() => {
+    const licenseId = getLicenseId();
+    if (licenseId) {
+      fetchTasks(licenseId);
+    }
+  }, []);
+
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100 dark:bg-gray-800">
-      <div className="bg-white dark:bg-gray-900 p-8 rounded shadow-md w-full max-w-md">
-        <h1 className="text-2xl font-bold text-center text-gray-800 dark:text-white mb-6 border-b pb-2">
-          タスク一覧
-        </h1>
-        <ul className="space-y-4 mb-6">
-          {tasks.map((task) => (
-            <li
-              key={task.id}
-              className="bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white border border-gray-300 dark:border-gray-700 rounded px-4 py-3"
-            >
-              {task.title}
+    <div className="p-6 max-w-3xl mx-auto space-y-8 font-sans">
+      <div className="bg-white shadow-md rounded-xl p-6">
+        <h2 className="text-2xl font-bold text-gray-800 mb-4">📋 タスク一覧</h2>
+
+        {error && <p className="text-red-600 mb-4">⚠️ {error}</p>}
+        {tasks.length === 0 && !error && (
+          <p className="text-gray-500">登録可能なタスクがありません。</p>
+        )}
+
+        <ul className="space-y-4">
+          {tasks.map((task, index) => (
+            <li key={index} className="bg-blue-50 border border-blue-200 rounded-lg p-4 shadow-sm">
+              <p className="text-lg font-semibold text-blue-900">
+                📝 タスク名: {task.taskName}
+              </p>
+              <p className="text-gray-700 mt-1">📄 内容: {task.contents}</p>
+              <p className="text-sm mt-2 text-gray-500">
+                テンプレート: {task.template ? "はい" : "いいえ"}
+              </p>
             </li>
           ))}
         </ul>
+      </div>
 
-        {/* 登録ボタン */}
-        <div className="text-center">
-          <button
-            onClick={handleRegister}
-            className="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-6 py-2 rounded shadow transition-colors disabled:opacity-50"
-            disabled={loading}
-          >
-            {loading ? "登録中..." : "登録"}
-          </button>
-          {resultMessage && (
-            <p className="mt-4 text-sm text-gray-700 dark:text-gray-300">
-              {resultMessage}
-            </p>
-          )}
-        </div>
+      <div className="text-center">
+        <button
+          onClick={handleRegister}
+          disabled={loading}
+          className="px-6 py-2 text-white text-lg font-semibold bg-blue-600 hover:bg-blue-700 rounded-lg shadow disabled:opacity-50 transition-all"
+        >
+          {loading ? "登録中..." : "📥 タスクを登録する"}
+        </button>
+
+        {resultMessage && (
+          <p className="mt-4 text-sm text-gray-800">{resultMessage}</p>
+        )}
       </div>
     </div>
   );
