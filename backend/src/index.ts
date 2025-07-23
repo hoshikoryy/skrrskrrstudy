@@ -2,7 +2,7 @@ import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
 import { handle } from "hono/aws-lambda";
 import { cors } from "hono/cors";
-import { getAllUsers } from "./services/dynamoDBService";
+import { getAllTalks, getAllUsers } from "./services/dynamoDBService";
 import { getAllLicenses } from "./services/dynamoDBService";
 import { getAllTasks } from "./services/dynamoDBService";
 import { getAllStudying } from "./services/dynamoDBService";
@@ -10,6 +10,7 @@ import { getAllProgress } from "./services/dynamoDBService";
 import { insertProgress } from "./services/insertProgress";
 import { getTemplateTasks } from "./services/makeTemplateTask";
 import { getUserByEmail } from "./services/confirmUser";
+import { getTalks } from "./services/getTalks";
 // userId確認
 import { insertStudying } from "./services/insertStudying";
 // StudyingTableへのデータ追加用
@@ -35,7 +36,7 @@ app.get("/", (c) => {
   return c.json({ message: "Training User API is running!" });
 });
 
-// ユーザー一覧取得エンドポイント
+// 確認用エンドポイント一覧
 app.get("/users", async (c) => {
   const users = await getAllUsers();
   return c.json(users);
@@ -55,6 +56,10 @@ app.get("/progress", async (c) => {
 app.get("/studying", async (c) => {
   const studys = await getAllStudying();
   return c.json(studys);
+});
+app.get("/talks", async (c) => {
+  const talks = await getAllTalks();
+  return c.json(talks);
 });
 
 app.get("/templates", async (c) => {
@@ -128,7 +133,17 @@ app.put("/progress/update", async (c) => {
     console.error("Update error:", err);
     return c.json({ error: "Failed to update progress" }, 500);
   }
-}); 
+});
+
+app.get("/comunityTalk", async (c) => {
+  // http://localhost:3000/comunityTalk?lisenceId=AWSのID&start=1&end=3
+  const licenseId = c.req.query("lisenceId")
+  const start = c.req.query("start")
+  const end = c.req.query("end")
+  const result = await getTalks(licenseId, start, end );
+  return c.json(result);
+});
+ 
 
 app.put("/updateProfile", async (c) => {
   try {
@@ -175,6 +190,8 @@ app.onError(async (error, c) => {
   console.error(message);
   return c.json({ error: error.message }, 500);
 });
+
+
 
 // AWS Lambda用ハンドラ
 export const handler = handle(app);
