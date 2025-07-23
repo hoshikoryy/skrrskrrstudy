@@ -1,6 +1,6 @@
 import { BrowserRouter as Router, Routes, Route, NavLink } from 'react-router-dom';
 import Login from './components/login.tsx';
-import TaskList from './components/memo.tsx';
+import TaskList from './components/taskcontents.tsx';
 import TaskProgress from './components/taskprogress.tsx';
 import LicenseChoice from './components/license_choice.tsx';
 import Profile from './components/IDcheck.tsx';
