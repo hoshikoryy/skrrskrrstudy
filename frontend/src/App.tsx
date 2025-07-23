@@ -1,15 +1,18 @@
 import { BrowserRouter as Router, Routes, Route, NavLink } from 'react-router-dom';
 import Login from './components/login.tsx';
-import TaskList from './components/taskcontents.tsx';
+import TaskList from './components/memo.tsx';
 import TaskProgress from './components/taskprogress.tsx';
 import LicenseChoice from './components/license_choice.tsx';
 import Profile from './components/IDcheck.tsx';
+import Community from './components/Community_List.tsx';
+
 
 const navItems = [
   { path: '/', label: 'ログイン' },
   { path: '/License_choice', label: '資格選択' },
   { path: '/about', label: 'タスクリスト' },
   { path: '/task', label: 'タスク進捗' },
+  { path: '/Community_List', label: 'コミュニティ' },
   { path: '/IDcheck', label: 'ユーザID' },
 ];
 
@@ -45,6 +48,7 @@ export default function App() {
             <Route path="/about" element={<TaskList />} />
             <Route path="/task" element={<TaskProgress />} />
             <Route path="/IDcheck" element={<Profile  />} />
+            <Route path="/Community_List" element={<Community  />} />
           </Routes>
         </main>
       </div>
