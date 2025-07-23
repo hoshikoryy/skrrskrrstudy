@@ -15,6 +15,8 @@ import { insertStudying } from "./services/insertStudying";
 // StudyingTableへのデータ追加用
 import { updateProgressCompleted } from "./services/progressService";
 // updateProgressCompleted
+import { updateProfile, UpdateProfileInput } from "./services/updateProfile";
+// updateProfile
 import { serve } from "@hono/node-server";
 import { Youch } from "youch";
 import { consola } from "consola";
@@ -127,6 +129,35 @@ app.put("/progress/update", async (c) => {
     return c.json({ error: "Failed to update progress" }, 500);
   }
 }); 
+
+app.put("/updateProfile", async (c) => {
+  try {
+    const body = await c.req.json();
+    const { userId, department, expert, userName, content } = body;
+
+    if (!userId) {
+      return c.json({ success: false, message: "userIdは必須です。" }, 400);
+    }
+
+    const input: UpdateProfileInput = { userId };
+    if (department !== undefined) input.department = department;
+    if (expert !== undefined) input.expert = expert;
+    if (userName !== undefined) input.userName = userName;
+    if (content !== undefined) input.content = content;
+
+    // 更新対象がない（userIdのみ）場合
+    if (Object.keys(input).length === 1) {
+      return c.json({ success: false, message: "更新対象のフィールドがありません。" }, 400);
+    }
+
+    const updated = await updateProfile(input);
+    return c.json({ success: true, message: "プロフィールを更新しました。", data: updated });
+  } catch (err) {
+    console.error("updateProfile error:", err);
+    return c.json({ success: false, message: "プロフィール更新に失敗しました。" }, 500);
+  }
+});
+
 
 
 // エラーが発生した場合のハンドラ（）
