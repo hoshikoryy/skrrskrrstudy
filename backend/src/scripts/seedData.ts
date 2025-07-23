@@ -15,14 +15,6 @@ const dbClient = new DynamoDBClient({
 
 const docClient = DynamoDBDocumentClient.from(dbClient);
 
-// ダミーユーザーデータ
-
-
-
-
-
-
-
 // studyings と progresses はデータ投入がないため、そのままにしておきます
 const studying: any[] = []; // 型定義があればより良いです
 const progress: any[] = []; // 型定義があればより良いです
@@ -40,7 +32,7 @@ async function seedData() {
           Item: user,
         });
         await docClient.send(command);
-        console.log(`✅ ユーザー追加: ${user.name || user.email} (ID: ${user.userId})`);
+        console.log(`✅ ユーザー追加: ${user.userName || user.email} (ID: ${user.userId})`);
       }
       console.log("[ユーザーデータ投入完了]");
 
@@ -68,6 +60,17 @@ async function seedData() {
       }
       console.log("[タスクデータ投入完了]");
 
+      // --- トークデータの投入 ---
+      console.log("\n[トークデータ投入開始]");
+      for (const talk of talks) {
+        const command = new PutCommand({
+          TableName: "talk_table", // トークテーブル名
+          Item: talk,
+        });
+        await docClient.send(command);
+        console.log(`✅ トーク追加: ${talk.content} (ID: ${talk.talkId})`);
+      }
+      console.log("[トークデータ投入完了]");
       console.log("\n--- 全てのダミーデータ投入が完了しました！ ---");
 
   } catch (error) {

@@ -4,6 +4,9 @@ export const licenses = [
   {
     licenseId: uuidv4(),
     category: "AWS",
-    licenseName: "クラウドプラクティショナー"
+    licenseName: "クラウドプラクティショナー",
+    imageURL: "https://x.gd/sjHtt",
+    comments: "#初心者歓迎",
+    community: "AWSへようこそ!",
   }
 ]

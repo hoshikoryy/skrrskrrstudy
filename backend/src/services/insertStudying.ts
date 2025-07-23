@@ -20,11 +20,13 @@ interface InsertStudyingInput {
 
 export async function insertStudying({ userId, licenseId }: InsertStudyingInput) {
   const studyingId = uuidv4(); // UUIDv4で一意なID生成
+  const passed = false
 
   const item = {
     studyingId,
     userId,
     licenseId,
+    passed,
   };
 
   const command = new PutCommand({
