@@ -4,5 +4,5 @@ export interface Talk {
   licenseId: string;
   userId: string;
   time: Date;
-  content: boolean;
+  content: string;
 }

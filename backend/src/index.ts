@@ -133,11 +133,12 @@ app.put("/progress/update", async (c) => {
   }
 });
 
-app.put("/comunityTalk", async (c) => {
-  const body = await c.req.json();
-  const { licenseId, start, end } = body;
-  // 例: http://localhost:3000/insert_P?lisenceId=AWSのID&userId=該当userのID
-  const result = await getTalks({ licenseId: licenseId, start: start, end: end });
+app.get("/comunityTalk", async (c) => {
+  // http://localhost:3000/comunityTalk?lisenceId=AWSのID&start=1&end=3
+  const licenseId = c.req.query("lisenceId")
+  const start = c.req.query("start")
+  const end = c.req.query("end")
+  const result = await getTalks(licenseId, start, end );
   return c.json(result);
 });
  

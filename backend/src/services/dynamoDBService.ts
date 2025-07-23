@@ -5,13 +5,14 @@ import { License } from "../models/license"; // License型の定義パスに合�
 import { Task } from "../models/task";     // Task型の定義パスに合わせてください
 import { Progress } from "../models/progress";
 import { Studying } from "../models/studying";
+import { Talk } from "../models/talk"
 // 環境変数に応じて設定を切り替え
 const isDevelopment = process.env.NODE_ENV === "development";
 
 // DynamoDBクライアントの初期化
 const dbClient = new DynamoDBClient({
   region: "ap-northeast-1",
-  // ...(isDevelopment && { endpoint: "http://localhost:8000" }),
+  ...(isDevelopment && { endpoint: "http://localhost:8000" }),
 });
 
 const docClient = DynamoDBDocumentClient.from(dbClient);

@@ -8,7 +8,7 @@ export const talks = [
     licenseId: licenses[0].licenseId, // これはlicensesのデータを参照
     userId: users[0].userId,
     time: "2025-07-22T16:45:30+09:00",
-    content: "AWS第１章の問題を教えてください！"
+    content: "AWS第1章の問題を教えてください!"
   },  {
     talkId: uuidv4(),
     licenseId: licenses[0].licenseId, // これはlicensesのデータを参照
