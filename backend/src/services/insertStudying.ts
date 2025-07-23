@@ -6,7 +6,7 @@ const isDevelopment = process.env.NODE_ENV === "development";
 
 const dbClient = new DynamoDBClient({
   region: "ap-northeast-1",
-  // ...(isDevelopment && { endpoint: "http://localhost:8000" }),
+  ...(isDevelopment && { endpoint: "http://localhost:8000" }),
 });
 
 const docClient = DynamoDBDocumentClient.from(dbClient);
