@@ -6,7 +6,7 @@ export default function CommunitySelect() {
   const [selected, setSelected] = useState<string[]>([]);
   const navigate = useNavigate();
 
-  const list = ['AWSY'];
+  const list = ['AWS'];
 
   const toggle = (name: string) => {
     const newSelection = selected.includes(name)
