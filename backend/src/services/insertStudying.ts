@@ -1,15 +1,7 @@
 import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
 import { DynamoDBDocumentClient, PutCommand } from "@aws-sdk/lib-dynamodb";
 import { v4 as uuidv4 } from "uuid";
-
-const isDevelopment = process.env.NODE_ENV === "development";
-
-const dbClient = new DynamoDBClient({
-  region: "ap-northeast-1",
-  ...(isDevelopment && { endpoint: "http://localhost:8000" }),
-});
-
-const docClient = DynamoDBDocumentClient.from(dbClient);
+import { docClient } from "../url";
 
 const STUDYING_TABLE_NAME = "studying_table";
 

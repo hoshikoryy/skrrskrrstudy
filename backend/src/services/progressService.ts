@@ -3,15 +3,9 @@ import {
   DynamoDBDocumentClient,
   UpdateCommand
 } from "@aws-sdk/lib-dynamodb";
+import { docClient } from "../url";
 
-const REGION = "ap-northeast-1";
 const PROGRESS_TABLE_NAME = "progress_table";
-
-const client = new DynamoDBClient({
-  region: REGION,
-   endpoint: "http://localhost:8000/", // ローカルDynamoDBのため
-});
-const docClient = DynamoDBDocumentClient.from(client);
 
 export async function updateProgressCompleted(progressId: string, completed: boolean): Promise<void> {
   try {
