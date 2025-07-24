@@ -89,12 +89,15 @@ export default function ProgressManager() {
   const totalCount = progressList.length;
   const percent = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
 
+
   const chartData = [
-    { name: "完了", value: completedCount },
-    { name: "未完了", value: totalCount - completedCount },
+     { name: "完了", value: completedCount },
+     { name: "未完了", value: totalCount - completedCount },
   ];
 
-  const COLORS = ["#34d399", "#e5e7eb"];
+
+  const COLORS = ["#34d399", "#e5e7eb"]; // 緑とグレー
+
 
   if (loading) return <div className="text-center mt-10">読み込み中...</div>;
   if (error) return <div className="text-center mt-10 text-red-500">エラー: {error}</div>;
@@ -104,6 +107,7 @@ export default function ProgressManager() {
       <h2 className="text-2xl font-bold text-center mb-6 text-gray-800">
         📊 進捗ダッシュボード
       </h2>
+
 
       <div className="bg-white shadow-md rounded-xl p-6 mb-8">
         <h3 className="text-lg font-semibold text-gray-700 mb-4 text-center">
@@ -131,7 +135,7 @@ export default function ProgressManager() {
             </PieChart>
           </ResponsiveContainer>
         </div>
-      </div>
+      </div> 
 
       <div className="bg-white shadow-md rounded-xl p-6">
   <h3 className="text-lg font-semibold mb-4 text-gray-800">

@@ -6,7 +6,7 @@ const isDevelopment = process.env.NODE_ENV === "development";
 
 const dbClient = new DynamoDBClient({
   region: "ap-northeast-1",
-  ...(isDevelopment && { endpoint: "http://localhost:8000" }),
+  // ...(isDevelopment && { endpoint: "http://localhost:8000" }),
 });
 
 const docClient = DynamoDBDocumentClient.from(dbClient);
@@ -20,11 +20,13 @@ interface InsertStudyingInput {
 
 export async function insertStudying({ userId, licenseId }: InsertStudyingInput) {
   const studyingId = uuidv4(); // UUIDv4で一意なID生成
+  const passed = false
 
   const item = {
     studyingId,
     userId,
     licenseId,
+    passed,
   };
 
   const command = new PutCommand({
