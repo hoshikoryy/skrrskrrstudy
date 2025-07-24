@@ -8,7 +8,6 @@ import { Studying } from "../models/studying";
 import { Talk } from "../models/talk"
 import { docClient } from "../url";
 
-
 // DynamoDBのテーブル名
 const USER_TABLE_NAME = "user_table";
 const LICENSE_TABLE_NAME ="license_table"

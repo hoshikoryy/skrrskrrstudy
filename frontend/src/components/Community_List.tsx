@@ -14,6 +14,7 @@ export default function CommunitySelect() {
       : [name];
     setSelected(newSelection);
     navigate('/task', { state: { selected: newSelection } });
+    //  '/task' の部分を変更したらチャット画面に遷移するはず
   };
 
   return (

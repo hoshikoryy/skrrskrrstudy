@@ -6,6 +6,7 @@ import { Progress } from "../models/progress";     // Task型の定義パスに�
 import { getTemplateTasks } from "./makeTemplateTask"
 import { docClient } from "../url";
 
+
 // DynamoDBのテーブル名
 // const LICENSE_TABLE_NAME ="license_table"
 const TASK_TABLE_NAME = "task_table"

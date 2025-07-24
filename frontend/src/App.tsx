@@ -5,6 +5,8 @@ import TaskProgress from './components/taskprogress.tsx';
 import LicenseChoice from './components/license_choice.tsx';
 import PageWithFooterAndInput from './components/chat.tsx';
 import Community from './components/Community_List.tsx';
+import My_profile from './components/My_profile.tsx'
+import Others_profile from './components/Others_profile.tsx'
 
 // ナビゲーション（上部）項目
 const navItems = [
@@ -13,7 +15,9 @@ const navItems = [
   { path: '/about', label: 'タスクリスト' },
   { path: '/task', label: 'タスク進捗' },
   { path: '/Community_List', label: 'コミュニティ' },
+  { path: '/My_profile', label: 'マイプロフィール' },
   { path: '/IDcheck', label: 'ユーザID' },
+  { path: '/Others_profile', label: '他の人のプロフィール' },
   { path: '/chat', label: 'チャット' },
 ];
 
@@ -73,7 +77,10 @@ export default function App() {
             <Route path="/License_choice" element={<LicenseChoice />} />
             <Route path="/about" element={<TaskList />} />
             <Route path="/task" element={<TaskProgress />} />
-            <Route path="/IDcheck" element={<Profile />} />
+            <Route path="/IDcheck" element={<Profile  />} />
+            <Route path="/Community_List" element={<Community  />} />
+            <Route path="/My_profile" element={<My_profile  />} />
+            <Route path="/Others_profile" element={<Others_profile  />} />
             <Route path="/chat" element={<PageWithFooterAndInput />} />
           </Routes>
         </main>
