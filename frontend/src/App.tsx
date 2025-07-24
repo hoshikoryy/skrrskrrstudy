@@ -45,61 +45,47 @@ function FooterNavItem({ to, icon, label }: { to: string; icon: string; label: s
 export default function App() {
   return (
     <Router>
-  <div className="h-screen overflow-hidden bg-gradient-to-br from-blue-50 to-white font-sans text-gray-800">
-    
-    {/* ヘッダー */}
-    <nav className="fixed top-0 left-0 w-full bg-white shadow-md py-4 px-6 z-50">
-      <ul className="flex justify-center space-x-6 text-sm font-medium">
-        {navItems.map(({ path, label }) => (
-          <li key={path}>
-            <NavLink
-              to={path}
-              className={({ isActive }: { isActive: boolean }) =>
-                isActive
-                  ? 'text-white bg-blue-500 px-4 py-2 rounded-full shadow'
-                  : 'text-blue-600 hover:text-blue-800 hover:underline'
-              }
-            >
-              {label}
-            </NavLink>
-          </li>
-        ))}
-      </ul>
-    </nav>
-
-    {/* メイン */}
-    <main className="pt-[50px] pb-[42px] h-[calc(100vh-50px-42px)] px-4 overflow-hidden">
-      <Routes>
-        <Route path="/" element={<Login />} />
-        <Route path="/License_choice" element={<LicenseChoice />} />
-        <Route path="/about" element={<TaskList />} />
-        <Route path="/task" element={<TaskProgress />} />
-        <Route path="/IDcheck" element={<Profile />} />
-        <Route path="/chat" element={<PageWithFooterAndInput />} />
-      </Routes>
-    </main>
-
-    {/* フッター */}
-    <footer className="fixed bottom-0 left-0 w-full bg-white border-t shadow-inner dark:bg-gray-900 dark:border-gray-700 z-40">
-      <nav className="grid grid-cols-4 text-center py-2">
-        {footerItems.map((item) => (
-          <FooterNavItem key={item.to} {...item} />
-        ))}
-      </nav>
-    </footer>
-  </div>
-</Router>
-        {/* ルート表示部分 */}
-        <main className="px-4">
+      <div className="fixed inset-0 overflow-hidden bg-gradient-to-br from-blue-50 to-white font-sans text-gray-800">
+        {/* ヘッダー */}
+        <nav className="fixed top-0 left-0 w-full bg-white shadow-md py-4 px-6 z-50">
+          <ul className="flex justify-center space-x-6 text-sm font-medium">
+            {navItems.map(({ path, label }) => (
+              <li key={path}>
+                <NavLink
+                  to={path}
+                  className={({ isActive }: { isActive: boolean }) =>
+                    isActive
+                      ? 'text-white bg-blue-500 px-4 py-2 rounded-full shadow'
+                      : 'text-blue-600 hover:text-blue-800 hover:underline'
+                  }
+                >
+                  {label}
+                </NavLink>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        
+        {/* メイン */}
+        <main className="pt-[50px] pb-[42px] h-[calc(100vh-50px-42px)] px-4 overflow-hidden">
           <Routes>
             <Route path="/" element={<Login />} />
             <Route path="/License_choice" element={<LicenseChoice />} />
             <Route path="/about" element={<TaskList />} />
             <Route path="/task" element={<TaskProgress />} />
-            <Route path="/IDcheck" element={<Profile  />} />
-            <Route path="/Community_List" element={<Community  />} />
+            <Route path="/IDcheck" element={<Profile />} />
+            <Route path="/chat" element={<PageWithFooterAndInput />} />
           </Routes>
         </main>
+
+        {/* フッター */}
+        <footer className="fixed bottom-0 left-0 w-full bg-white border-t shadow-inner dark:bg-gray-900 dark:border-gray-700 z-40">
+          <nav className="grid grid-cols-4 text-center py-2">
+            {footerItems.map((item) => (
+              <FooterNavItem key={item.to} {...item} />
+            ))}
+          </nav>
+        </footer>
       </div>
     </Router>
   );

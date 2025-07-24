@@ -44,12 +44,9 @@ export default function RegisterAndTaskList() {
     }
 
     try {
-      // POST /studying
       const response = await fetch(`${BASE_URL}/studying`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ userId, licenseId }),
       });
 
@@ -61,7 +58,6 @@ export default function RegisterAndTaskList() {
         return;
       }
 
-      // GET /insert_P
       const insertPResponse = await fetch(
         `${BASE_URL}/insert_P?lisenceId=${licenseId}&userId=${userId}`
       );
@@ -78,7 +74,6 @@ export default function RegisterAndTaskList() {
       setResultMessage(`✅ 登録成功: ID = ${result.data.studyingId}`);
       navigate('/task');
 
-      // 登録成功後タスク再取得
       await fetchTasks(licenseId);
     } catch (error) {
       console.error("通信エラー:", error);
@@ -96,8 +91,9 @@ export default function RegisterAndTaskList() {
   }, []);
 
   return (
-    <div className="p-6 max-w-3xl mx-auto space-y-8 font-sans">
-      <div className="bg-white shadow-md rounded-xl p-6">
+    <div className="h-screen flex flex-col max-w-3xl mx-auto p-6 font-sans">
+      {/* タスク一覧（スクロール可能） */}
+      <div className="flex-1 overflow-y-auto bg-white shadow-md rounded-xl p-6 mb-4">
         <h2 className="text-2xl font-bold text-gray-800 mb-4">📋 タスク一覧</h2>
 
         {error && <p className="text-red-600 mb-4">⚠️ {error}</p>}
@@ -107,7 +103,10 @@ export default function RegisterAndTaskList() {
 
         <ul className="space-y-4">
           {tasks.map((task, index) => (
-            <li key={index} className="bg-blue-50 border border-blue-200 rounded-lg p-4 shadow-sm">
+            <li
+              key={index}
+              className="bg-blue-50 border border-blue-200 rounded-lg p-4 shadow-sm"
+            >
               <p className="text-lg font-semibold text-blue-900">
                 📝 タスク名: {task.taskName}
               </p>
@@ -120,7 +119,8 @@ export default function RegisterAndTaskList() {
         </ul>
       </div>
 
-      <div className="text-center">
+      {/* 登録ボタンと結果メッセージ（フッターに埋もれないよう余白確保） */}
+      <div className="text-center pb-[120px]">
         <button
           onClick={handleRegister}
           disabled={loading}
