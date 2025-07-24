@@ -18,6 +18,7 @@ import { updateProgressCompleted } from "./services/progressService";
 import { serve } from "@hono/node-server";
 import { Youch } from "youch";
 import { consola } from "consola";
+import{ showProfile } from "./services/dynamoDBService";
 consola.wrapConsole();
 
 const IN_DEV = process.env.NODE_ENV === "development";
@@ -127,6 +128,23 @@ app.put("/progress/update", async (c) => {
     return c.json({ error: "Failed to update progress" }, 500);
   }
 }); 
+
+app.post("/getUserData", async (c) => {
+  const { userId } = await c.req.json();
+
+  if (!userId) {
+    return c.json({ error: "userId is required" }, 400);
+  }
+
+  try {
+    const result = await showProfile(userId);
+    return c.json(result);
+  } catch (error) {
+    console.error(error);
+    return c.json({ error: "Failed to fetch user data" }, 500);
+  }
+});
+
 
 
 // エラーが発生した場合のハンドラ（）
