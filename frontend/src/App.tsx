@@ -3,8 +3,8 @@ import Login from './components/login.tsx';
 import TaskList from './components/taskcontents.tsx';
 import TaskProgress from './components/taskprogress.tsx';
 import LicenseChoice from './components/license_choice.tsx';
-import Profile from './components/IDcheck.tsx';
 import PageWithFooterAndInput from './components/chat.tsx';
+import Community from './components/Community_List.tsx';
 
 // ナビゲーション（上部）項目
 const navItems = [
@@ -12,6 +12,7 @@ const navItems = [
   { path: '/License_choice', label: '資格選択' },
   { path: '/about', label: 'タスクリスト' },
   { path: '/task', label: 'タスク進捗' },
+  { path: '/Community_List', label: 'コミュニティ' },
   { path: '/IDcheck', label: 'ユーザID' },
   { path: '/chat', label: 'チャット' },
 ];
@@ -64,7 +65,7 @@ export default function App() {
             ))}
           </ul>
         </nav>
-
+        
         {/* メイン */}
         <main className="pt-[50px] pb-[42px] h-[calc(100vh-50px-42px)] px-4 overflow-hidden">
           <Routes>

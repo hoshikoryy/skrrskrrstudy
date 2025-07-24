@@ -191,6 +191,7 @@ export default function ProgressManager() {
           })}
         </ul>
       </div>
+
     </div>
   );
 }
