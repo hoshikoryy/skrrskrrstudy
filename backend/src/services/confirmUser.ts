@@ -1,14 +1,6 @@
 import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
 import { DynamoDBDocumentClient, ScanCommand } from "@aws-sdk/lib-dynamodb";
-
-const isDevelopment = process.env.NODE_ENV === "development";
-
-const dbClient = new DynamoDBClient({
-  region: "ap-northeast-1",
-  // ...(isDevelopment && { endpoint: "http://localhost:8000" }),
-});
-
-const docClient = DynamoDBDocumentClient.from(dbClient);
+import { docClient } from "../url";
 
 const USER_TABLE_NAME = "user_table";
 

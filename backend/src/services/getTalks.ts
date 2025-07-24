@@ -1,18 +1,10 @@
 import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
 import { DynamoDBDocumentClient, ScanCommand } from "@aws-sdk/lib-dynamodb";
 import { Talk } from "../models/talk";     // Task型の定義パスに合わせてください
+import { docClient } from "../url";
 
-// 環境変数に応じて設定を切り替え
-const isDevelopment = process.env.NODE_ENV === "development";
-// DynamoDBクライアントの初期化
-const dbClient = new DynamoDBClient({
-  region: "ap-northeast-1",
-  ...(isDevelopment && { endpoint: "http://localhost:8000" }),
-});
-const docClient = DynamoDBDocumentClient.from(dbClient);
 // DynamoDBのテーブル名
 const TALK_TABLE_NAME = "talk_table"
-
 
 /**
  * 特定の licenseId に紐づくタスクを取得し、time属性が新しい順にソートして返す
