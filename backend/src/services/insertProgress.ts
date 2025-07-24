@@ -4,17 +4,7 @@ import { v4 as uuidv4 } from 'uuid'; // 新しいタスクIDを生成するた�
 // import { License } from "../models/license"; // License型の定義パスに合わせてください
 import { Progress } from "../models/progress";     // Task型の定義パスに合わせてください
 import { getTemplateTasks } from "./makeTemplateTask"
-
-// 環境変数に応じて設定を切り替え
-const isDevelopment = process.env.NODE_ENV === "development";
-
-// DynamoDBクライアントの初期化
-const dbClient = new DynamoDBClient({
-  region: "ap-northeast-1",
-  // ...(isDevelopment && { endpoint: "http://localhost:8000" }),
-});
-
-const docClient = DynamoDBDocumentClient.from(dbClient);
+import { docClient } from "../url";
 
 // DynamoDBのテーブル名
 // const LICENSE_TABLE_NAME ="license_table"

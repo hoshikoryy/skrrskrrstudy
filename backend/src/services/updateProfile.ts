@@ -3,16 +3,7 @@
 // =============================================
 import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
 import { DynamoDBDocumentClient, UpdateCommand, UpdateCommandInput } from "@aws-sdk/lib-dynamodb";
-
-// ローカルDynamoDBのエンドポイントを環境変数から取得（なければlocalhost:8000）
-const REGION = process.env.AWS_REGION || process.env.AWS_DEFAULT_REGION || "ap-northeast-1";
-const DYNAMODB_LOCAL_ENDPOINT = process.env.DYNAMODB_LOCAL_ENDPOINT || "http://localhost:8000";
-
-const client = new DynamoDBClient({
-  region: REGION,
-  endpoint: DYNAMODB_LOCAL_ENDPOINT,
-});
-const docClient = DynamoDBDocumentClient.from(client);
+import { docClient } from "../url";
 
 export const USER_TABLE_NAME = process.env.USER_TABLE_NAME || "user_table";
 
