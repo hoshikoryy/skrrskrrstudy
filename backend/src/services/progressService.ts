@@ -9,7 +9,7 @@ const PROGRESS_TABLE_NAME = "progress_table";
 
 const client = new DynamoDBClient({
   region: REGION,
-  // endpoint: "http://localhost:8000/", // ローカルDynamoDBのため
+   endpoint: "http://localhost:8000/", // ローカルDynamoDBのため
 });
 const docClient = DynamoDBDocumentClient.from(client);
 

@@ -5,6 +5,8 @@ import TaskProgress from './components/taskprogress.tsx';
 import LicenseChoice from './components/license_choice.tsx';
 import Profile from './components/IDcheck.tsx';
 import Community from './components/Community_List.tsx';
+import My_profile from './components/My_profile.tsx'
+import Others_profile from './components/Others_profile.tsx'
 
 
 const navItems = [
@@ -13,7 +15,9 @@ const navItems = [
   { path: '/about', label: 'タスクリスト' },
   { path: '/task', label: 'タスク進捗' },
   { path: '/Community_List', label: 'コミュニティ' },
+  { path: '/My_profile', label: 'マイプロフィール' },
   { path: '/IDcheck', label: 'ユーザID' },
+  { path: '/Others_profile', label: '他の人のプロフィール' },
 ];
 
 export default function App() {
@@ -49,6 +53,8 @@ export default function App() {
             <Route path="/task" element={<TaskProgress />} />
             <Route path="/IDcheck" element={<Profile  />} />
             <Route path="/Community_List" element={<Community  />} />
+            <Route path="/My_profile" element={<My_profile  />} />
+            <Route path="/Others_profile" element={<Others_profile  />} />
           </Routes>
         </main>
       </div>
