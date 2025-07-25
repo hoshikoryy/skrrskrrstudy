@@ -30,7 +30,7 @@ export default function Login() {
         setMessage(`ようこそ、${data.user.email} さん！`);
         setIsSuccess(true);
         saveUserId(data.user.userId);
-        setTimeout(() => navigate('/License_choice'), 1000);
+        setTimeout(() => navigate('/task'), 1000);
       } else {
         setMessage(data.message || 'ログイン失敗');
         setIsSuccess(false);

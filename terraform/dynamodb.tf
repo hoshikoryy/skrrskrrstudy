@@ -52,3 +52,14 @@ resource "aws_dynamodb_table" "task_table" {
     type = "S"
   }
 }
+
+resource "aws_dynamodb_table" "talk_table" {
+  name         = "talk_table"
+  billing_mode = "PAY_PER_REQUEST"
+  hash_key     = "talkId"
+
+  attribute {
+    name = "talkId"
+    type = "S"
+  }
+}

@@ -81,7 +81,8 @@ resource "aws_iam_policy" "lambda_dynamodb_policy" {
           aws_dynamodb_table.license_table.arn,
           aws_dynamodb_table.task_table.arn,
           aws_dynamodb_table.progress_table.arn,
-          aws_dynamodb_table.studying_table.arn
+          aws_dynamodb_table.studying_table.arn,
+          aws_dynamodb_table.talk_table.arn
         ]
       }
     ]
