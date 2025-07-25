@@ -3,14 +3,58 @@ import type { Progress } from "../types/progress";
 import type { Task } from "../types/task";
 import { BASE_URL } from "../types/url";
 import { getUserId } from "../hooks/userId";
-import {
-  PieChart,
-  Pie,
-  Cell,
-  ResponsiveContainer,
-  Label,
-} from "recharts";
 
+interface SimplePieChartProps {
+  completedCount: number;
+  totalCount: number;
+  size?: number; // 円グラフのサイズ(px)
+}
+
+function SimplePieChart({ completedCount, totalCount, size = 160 }: SimplePieChartProps) {
+  const radius = size / 2 - 10; // 半径（余白10px分引く）
+  const circumference = 2 * Math.PI * radius;
+  const percent = totalCount > 0 ? completedCount / totalCount : 0;
+  const completedLength = circumference * percent;
+
+  return (
+    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
+      {/* 背景の未完了グレー円 */}
+      <circle
+        cx={size / 2}
+        cy={size / 2}
+        r={radius}
+        fill="none"
+        stroke="#e5e7eb"
+        strokeWidth={20}
+      />
+      {/* 完了部分の緑円 */}
+      <circle
+        cx={size / 2}
+        cy={size / 2}
+        r={radius}
+        fill="none"
+        stroke="#34d399"
+        strokeWidth={20}
+        strokeDasharray={`${completedLength} ${circumference - completedLength}`}
+        strokeDashoffset={circumference} // 12時の位置からスタート
+        strokeLinecap="round"
+        transform={`rotate(-90 ${size / 2} ${size / 2})`} // 上から開始するため回転
+      />
+      {/* 中央のパーセント表示 */}
+      <text
+        x="50%"
+        y="50%"
+        dominantBaseline="middle"
+        textAnchor="middle"
+        fontSize={size * 0.2}
+        fill="#111"
+        fontWeight="bold"
+      >
+        {totalCount > 0 ? `${Math.round(percent * 100)}%` : "0%"}
+      </text>
+    </svg>
+  );
+}
 
 export default function ProgressManager() {
   const [userId, setUserId] = useState<string | null>(null);
@@ -38,7 +82,6 @@ export default function ProgressManager() {
       if (!res.ok) throw new Error("通信エラー(progress)");
       const data: Progress[] = await res.json();
 
-      // フロントで userId によるフィルタリング
       const filtered = data.filter((p) => p.userId === uid);
       setProgressList(filtered);
     } catch (e: any) {
@@ -87,86 +130,67 @@ export default function ProgressManager() {
 
   const completedCount = progressList.filter((p) => p.completed).length;
   const totalCount = progressList.length;
-  const percent = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
 
-  const chartData = [
-    { name: "完了", value: completedCount },
-    { name: "未完了", value: totalCount - completedCount },
-  ];
-
-  const COLORS = ["#34d399", "#e5e7eb"];
-
-  if (loading) return <div className="text-center mt-10">読み込み中...</div>;
-  if (error) return <div className="text-center mt-10 text-red-500">エラー: {error}</div>;
+  if (loading)
+    return <div className="text-center mt-10">読み込み中...</div>;
+  if (error)
+    return (
+      <div className="text-center mt-10 text-red-500">エラー: {error}</div>
+    );
 
   return (
-    <div className="p-4 max-w-2xl mx-auto font-sans">
+    <div
+      className="flex flex-col p-4 max-w-2xl mx-auto font-sans"
+      style={{ height: "calc(100vh - 120px)" }} // フッター(60px) + 任意余白60pxを考慮
+    >
+      {/* タイトル */}
       <h2 className="text-2xl font-bold text-center mb-6 text-gray-800">
         📊 進捗ダッシュボード
       </h2>
 
-      <div className="bg-white shadow-md rounded-xl p-6 mb-8">
-        <h3 className="text-lg font-semibold text-gray-700 mb-4 text-center">
-          タスク進捗率
-        </h3>
-        <div className="flex justify-center">
-          <ResponsiveContainer width="80%" height={200}>
-            <PieChart>
-              <Pie
-                data={chartData}
-                innerRadius={60}
-                outerRadius={80}
-                dataKey="value"
-              >
-                {chartData.map((entry, index) => (
-                  <Cell key={`cell-${index}`} fill={COLORS[index]} />
-                ))}
-                <Label
-                  value={`${percent}%`}
-                  position="center"
-                  fill="#111"
-                  fontSize={20}
-                />
-              </Pie>
-            </PieChart>
-          </ResponsiveContainer>
-        </div>
+      {/* グラフ部分（固定高さ） */}
+      <div
+        className="bg-white shadow-md rounded-xl p-6 mb-6 flex justify-center"
+        style={{ flexShrink: 0, height: 200 }}
+      >
+        <SimplePieChart completedCount={completedCount} totalCount={totalCount} />
       </div>
 
-      <div className="bg-white shadow-md rounded-xl p-6">
-  <h3 className="text-lg font-semibold mb-4 text-gray-800">
-    ✅ タスクリスト
-  </h3>
-  <ul className="space-y-3 max-h-[300px] overflow-y-auto pr-2">
-    {progressList.map((p) => {
-      const task = tasks.find((t) => t.taskId === p.taskId);
-      return (
-        <li
-          key={p.progressId}
-          className={`flex items-center justify-between p-3 rounded-lg transition-all duration-200 ${
-            p.completed
-              ? "bg-gray-200 text-gray-500 line-through"
-              : "bg-blue-50 text-gray-800"
-          }`}
-        >
-          <span className="text-sm">
-            <strong>{task ? task.taskName : p.taskId}</strong>
-          </span>
-          <button
-            className={`px-3 py-1 text-xs rounded-md transition-colors ${
-              p.completed
-                ? "bg-gray-400 hover:bg-gray-500 text-white"
-                : "bg-blue-500 hover:bg-blue-600 text-white"
-            }`}
-            onClick={() => toggleCompleted(p.progressId, p.completed)}
-          >
-            {p.completed ? "未完了に戻す" : "完了にする"}
-          </button>
-        </li>
-      );
-    })}
-  </ul>
-</div>
+      {/* タスクリスト部分（スクロール可能） */}
+      <div className="flex-1 overflow-y-auto bg-white shadow-md rounded-xl p-4 min-h-0">
+        <h3 className="text-lg font-semibold mb-4 text-gray-800">
+          ✅ タスクリスト
+        </h3>
+        <ul className="space-y-3 pr-2">
+          {progressList.map((p) => {
+            const task = tasks.find((t) => t.taskId === p.taskId);
+            return (
+              <li
+                key={p.progressId}
+                className={`flex items-center justify-between p-3 rounded-lg transition-all duration-200 ${
+                  p.completed
+                    ? "bg-gray-200 text-gray-500 line-through"
+                    : "bg-blue-50 text-gray-800"
+                }`}
+              >
+                <span className="text-sm">
+                  <strong>{task ? task.taskName : p.taskId}</strong>
+                </span>
+                <button
+                  className={`px-3 py-1 text-xs rounded-md transition-colors ${
+                    p.completed
+                      ? "bg-gray-400 hover:bg-gray-500 text-white"
+                      : "bg-blue-500 hover:bg-blue-600 text-white"
+                  }`}
+                  onClick={() => toggleCompleted(p.progressId, p.completed)}
+                >
+                  {p.completed ? "未完了に戻す" : "完了にする"}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
 
     </div>
   );

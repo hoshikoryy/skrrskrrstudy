@@ -2,7 +2,7 @@ import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
 import { handle } from "hono/aws-lambda";
 import { cors } from "hono/cors";
-import { getAllUsers } from "./services/dynamoDBService";
+import { getAllTalks, getAllUsers } from "./services/dynamoDBService";
 import { getAllLicenses } from "./services/dynamoDBService";
 import { getAllTasks } from "./services/dynamoDBService";
 import { getAllStudying } from "./services/dynamoDBService";
@@ -10,14 +10,19 @@ import { getAllProgress } from "./services/dynamoDBService";
 import { insertProgress } from "./services/insertProgress";
 import { getTemplateTasks } from "./services/makeTemplateTask";
 import { getUserByEmail } from "./services/confirmUser";
+import { getTalks } from "./services/getTalks";
 // userId確認
 import { insertStudying } from "./services/insertStudying";
 // StudyingTableへのデータ追加用
 import { updateProgressCompleted } from "./services/progressService";
 // updateProgressCompleted
+import { updateProfile, UpdateProfileInput } from "./services/updateProfile";
+// updateProfile
+import { showProfile } from "./services/showProfile";
 import { serve } from "@hono/node-server";
 import { Youch } from "youch";
 import { consola } from "consola";
+import{ showProfile } from "./services/dynamoDBService";
 consola.wrapConsole();
 
 const IN_DEV = process.env.NODE_ENV === "development";
@@ -33,7 +38,7 @@ app.get("/", (c) => {
   return c.json({ message: "Training User API is running!" });
 });
 
-// ユーザー一覧取得エンドポイント
+// 確認用エンドポイント一覧
 app.get("/users", async (c) => {
   const users = await getAllUsers();
   return c.json(users);
@@ -53,6 +58,10 @@ app.get("/progress", async (c) => {
 app.get("/studying", async (c) => {
   const studys = await getAllStudying();
   return c.json(studys);
+});
+app.get("/talks", async (c) => {
+  const talks = await getAllTalks();
+  return c.json(talks);
 });
 
 app.get("/templates", async (c) => {
@@ -126,7 +135,79 @@ app.put("/progress/update", async (c) => {
     console.error("Update error:", err);
     return c.json({ error: "Failed to update progress" }, 500);
   }
-}); 
+});
+
+app.get("/comunityTalk", async (c) => {
+  // http://localhost:3000/comunityTalk?lisenceId=AWSのID&start=1&end=3
+  const licenseId = c.req.query("lisenceId")
+  const start = c.req.query("start")
+  const end = c.req.query("end")
+  const result = await getTalks(licenseId, start, end );
+  return c.json(result);
+});
+
+app.get("/getUserData", async (c) => {
+  const userId = c.req.query("userId"); // または c.req.query().userId;
+
+  if (!userId) {
+    return c.json({ error: "userId is required" }, 400);
+  }
+
+  try {
+    const result = await showProfile(userId);
+    return c.json(result);
+    // return c.json(result);
+  } catch (error) {
+    console.error(error);
+    return c.json({ error: "Failed to fetch user data" }, 500);
+  }
+});
+
+app.put("/updateProfile", async (c) => {
+  try {
+    const body = await c.req.json();
+    const { userId, department, expert, userName, content } = body;
+
+    if (!userId) {
+      return c.json({ success: false, message: "userIdは必須です。" }, 400);
+    }
+
+    const input: UpdateProfileInput = { userId };
+    if (department !== undefined) input.department = department;
+    if (expert !== undefined) input.expert = expert;
+    if (userName !== undefined) input.userName = userName;
+    if (content !== undefined) input.content = content;
+
+    // 更新対象がない（userIdのみ）場合
+    if (Object.keys(input).length === 1) {
+      return c.json({ success: false, message: "更新対象のフィールドがありません。" }, 400);
+    }
+
+    const updated = await updateProfile(input);
+    return c.json({ success: true, message: "プロフィールを更新しました。", data: updated });
+  } catch (err) {
+    console.error("updateProfile error:", err);
+    return c.json({ success: false, message: "プロフィール更新に失敗しました。" }, 500);
+  }
+});
+
+
+app.post("/getUserData", async (c) => {
+  const { userId } = await c.req.json();
+
+  if (!userId) {
+    return c.json({ error: "userId is required" }, 400);
+  }
+
+  try {
+    const result = await showProfile(userId);
+    return c.json(result);
+  } catch (error) {
+    console.error(error);
+    return c.json({ error: "Failed to fetch user data" }, 500);
+  }
+});
+
 
 
 // エラーが発生した場合のハンドラ（）
@@ -144,6 +225,8 @@ app.onError(async (error, c) => {
   console.error(message);
   return c.json({ error: error.message }, 500);
 });
+
+
 
 // AWS Lambda用ハンドラ
 export const handler = handle(app);

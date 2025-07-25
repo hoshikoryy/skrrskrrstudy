@@ -76,7 +76,14 @@ resource "aws_iam_policy" "lambda_dynamodb_policy" {
           "dynamodb:Query"
         ]
         Effect   = "Allow"
-        Resource = aws_dynamodb_table.users_table.arn
+        Resource =  [
+          aws_dynamodb_table.user_table.arn,
+          aws_dynamodb_table.license_table.arn,
+          aws_dynamodb_table.task_table.arn,
+          aws_dynamodb_table.progress_table.arn,
+          aws_dynamodb_table.studying_table.arn,
+          aws_dynamodb_table.talk_table.arn
+        ]
       }
     ]
   })
