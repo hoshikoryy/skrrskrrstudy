@@ -21,6 +21,7 @@ import { updateProfile, UpdateProfileInput } from "./services/updateProfile";
 import { serve } from "@hono/node-server";
 import { Youch } from "youch";
 import { consola } from "consola";
+import{ showProfile } from "./services/dynamoDBService";
 consola.wrapConsole();
 
 const IN_DEV = process.env.NODE_ENV === "development";
@@ -170,6 +171,23 @@ app.put("/updateProfile", async (c) => {
   } catch (err) {
     console.error("updateProfile error:", err);
     return c.json({ success: false, message: "プロフィール更新に失敗しました。" }, 500);
+  }
+});
+
+
+app.post("/getUserData", async (c) => {
+  const { userId } = await c.req.json();
+
+  if (!userId) {
+    return c.json({ error: "userId is required" }, 400);
+  }
+
+  try {
+    const result = await showProfile(userId);
+    return c.json(result);
+  } catch (error) {
+    console.error(error);
+    return c.json({ error: "Failed to fetch user data" }, 500);
   }
 });
 

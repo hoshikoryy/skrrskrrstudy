@@ -7,7 +7,6 @@ import { Progress } from "../models/progress";
 import { Studying } from "../models/studying";
 import { Talk } from "../models/talk"
 import { docClient } from "../url";
-
 // DynamoDBのテーブル名
 const USER_TABLE_NAME = "user_table";
 const LICENSE_TABLE_NAME ="license_table"
@@ -108,6 +107,7 @@ export async function getAllStudying(): Promise<Studying[]> {
     throw new Error("Failed to fetch tasks from DynamoDB", { cause: error });
   }
 }
+
 
 /**
  * すべてのトークを取得する
