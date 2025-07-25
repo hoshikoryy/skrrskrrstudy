@@ -18,6 +18,7 @@ import { updateProgressCompleted } from "./services/progressService";
 // updateProgressCompleted
 import { updateProfile, UpdateProfileInput } from "./services/updateProfile";
 // updateProfile
+import { showProfile } from "./services/showProfile";
 import { serve } from "@hono/node-server";
 import { Youch } from "youch";
 import { consola } from "consola";
@@ -144,7 +145,23 @@ app.get("/comunityTalk", async (c) => {
   const result = await getTalks(licenseId, start, end );
   return c.json(result);
 });
- 
+
+app.get("/getUserData", async (c) => {
+  const userId = c.req.query("userId"); // または c.req.query().userId;
+
+  if (!userId) {
+    return c.json({ error: "userId is required" }, 400);
+  }
+
+  try {
+    const result = await showProfile(userId);
+    return c.json(result);
+    // return c.json(result);
+  } catch (error) {
+    console.error(error);
+    return c.json({ error: "Failed to fetch user data" }, 500);
+  }
+});
 
 app.put("/updateProfile", async (c) => {
   try {
