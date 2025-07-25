@@ -102,6 +102,7 @@ export default function ProgressManager() {
     }
   };
 
+  // 以下を参考にしよう　128まで
   const toggleCompleted = async (
     progressId: string,
     currentCompleted: boolean

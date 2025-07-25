@@ -1,35 +1,93 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { getUserId } from '../hooks/userId';
+
+
 
 const My_profile = () => {
   const initialProfile = {
-    name: '',
+    userName: '',
     department: '',
-    expertise: '',
-    certification: '',
-    message: '',
+    expert: '',
+    licenseName: '',
+    content: '',
+    imageURL: '',
   };
 
   const [profile, setProfile] = useState(initialProfile);
-  const [tempProfile, setTempProfile] = useState(initialProfile); // 編集用の一時状態
+  const [tempProfile, setTempProfile] = useState(initialProfile);
   const [isEditing, setIsEditing] = useState(false);
+  const [userId, setUserId] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const uid = getUserId();
+    setUserId(uid);
+
+    if (uid) {
+      fetch(`http://localhost:3000/getUserData?userId=${uid}`)
+        .then(res => res.json())
+        .then(data => {
+          setProfile(data);
+          setTempProfile(data);
+          setLoading(false);
+        })
+        .catch(err => {
+          setError("プロフィール取得に失敗しました");
+          setLoading(false);
+        });
+    } else {
+      setError("ユーザーIDが見つかりません");
+      setLoading(false);
+    }
+  }, []);
 
   const handleChange = (field: keyof typeof profile, value: string) => {
     setTempProfile(prev => ({ ...prev, [field]: value }));
   };
 
-  const handleSave = () => {
-    setProfile(tempProfile); // 編集内容を確定
+  const handleSave = async () => {
+    setProfile(tempProfile);
     setIsEditing(false);
+
+    try {
+      const response = await fetch('http://localhost:3000/updateProfile', {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          userId,
+          userName: tempProfile.userName,
+          department: tempProfile.department,
+          expert: tempProfile.expert,
+          licenseName: tempProfile.licenseName,
+          content: tempProfile.content,
+          imageURL: tempProfile.imageURL,
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      const data = await response.json();
+      console.log('保存成功:', data);
+    } catch (error) {
+      console.error('保存エラー:', error);
+    }
   };
 
   const handleCancel = () => {
-    setTempProfile(profile); // 一時状態を元に戻す
+    setTempProfile(profile);
     setIsEditing(false);
   };
 
+  if (loading) return <div>読み込み中...</div>;
+  if (error) return <div className="text-red-500">{error}</div>;
+
   return (
     <div className="max-w-xl mx-auto mt-10 bg-white shadow-xl rounded-2xl border border-gray-200 relative">
-      {/* 編集ボタン（右上） */}
       <div className="absolute top-4 right-4">
         {!isEditing && (
           <button
@@ -41,7 +99,6 @@ const My_profile = () => {
         )}
       </div>
 
-      {/* 戻るボタン（左上、編集モード時のみ） */}
       {isEditing && (
         <div className="absolute top-4 left-4">
           <button
@@ -56,12 +113,24 @@ const My_profile = () => {
       <div className="px-6 py-8">
         <h2 className="text-2xl font-semibold text-blue-700 mb-6 text-center">👤 プロフィール</h2>
 
+
+        {/* ここで画像を表示 */}
+      {!isEditing && profile.imageURL && (
+        <div className="flex justify-center mb-6">
+          <img
+            src={profile.imageURL}
+            alt="プロフィール画像"
+            className="w-35 h-35 rounded-full object-cover border-4 border-blue-400"
+          />
+        </div>
+      )}
+
         <div className="space-y-5 text-sm text-gray-700">
           <ProfileField
             label="名前"
-            value={isEditing ? tempProfile.name : profile.name}
+            value={isEditing ? tempProfile.userName : profile.userName}
             editable={isEditing}
-            onChange={(val) => handleChange('name', val)}
+            onChange={(val) => handleChange('userName', val)}
           />
           <ProfileField
             label="部署"
@@ -71,25 +140,25 @@ const My_profile = () => {
           />
           <ProfileField
             label="専門領域"
-            value={isEditing ? tempProfile.expertise : profile.expertise}
+            value={isEditing ? tempProfile.expert : profile.expert}
             editable={isEditing}
-            onChange={(val) => handleChange('expertise', val)}
+            onChange={(val) => handleChange('expert', val)}
           />
           <ProfileField
             label="挑戦中の資格"
-            value={isEditing ? tempProfile.certification : profile.certification}
-            editable={isEditing}
-            onChange={(val) => handleChange('certification', val)}
+            value={isEditing ? tempProfile.licenseName : profile.licenseName}
+            editable={false}
+            onChange={(val) => handleChange('licenseName', val)}
           />
           <ProfileField
             label="一言"
-            value={isEditing ? tempProfile.message : profile.message}
+            value={isEditing ? tempProfile.content : profile.content}
             editable={isEditing}
-            onChange={(val) => handleChange('message', val)}
+            onChange={(val) => handleChange('content', val)}
           />
+          
         </div>
 
-        {/* 保存ボタン（中央下部） */}
         {isEditing && (
           <div className="mt-8 text-center">
             <button

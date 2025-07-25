@@ -1,165 +1,67 @@
-import React, { useState } from 'react';
+import { useEffect, useState } from 'react';
+import type { Progress } from "../types/progress";
+import { getUserId } from '../hooks/userId';
+
+type Profile = {
+  userName: string;
+  department: string;
+  expert: string;
+  licenseName: string;
+  content: string;
+  imageURL: string;
+};
 
 const Others_profile = () => {
-  const photoOptions = [
-    './pic/aws.png',
-  ];
+  const [profile, setProfile] = useState<Profile | null>(null);
 
-  const initialProfile = {
-    photoUrl: photoOptions[0],
-    name: '山田 太郎',
-    department: '営業部',
-    message: '「いつも笑顔で全力投球！」',
-    expertise: 'ネットワーク設計',
-    certification: 'AWS認定ソリューションアーキテクト',
-  };
+  useEffect(() => {
+    const uid = getUserId();
+    if (!uid) return;
 
-  const [profile, setProfile] = useState(initialProfile);
-  const [tempProfile, setTempProfile] = useState(initialProfile);
-  const [isEditing, setIsEditing] = useState(false);
+    fetch(`http://localhost:3000/getUserData?userId=${uid}`)
+      .then((res) => res.json())
+      .then((data) => setProfile(data))
+      .catch((err) => {
+        console.error('プロフィールの取得に失敗しました', err);
+      });
+  }, []);
 
-  const handleChange = (field: keyof typeof profile, value: string) => {
-    setTempProfile(prev => ({ ...prev, [field]: value }));
-  };
-
-  const handlePhotoSelect = (url: string) => {
-    setTempProfile(prev => ({ ...prev, photoUrl: url }));
-  };
-
-  const handleSave = () => {
-    setProfile(tempProfile);
-    setIsEditing(false);
-  };
-
-  const handleCancel = () => {
-    setTempProfile(profile);
-    setIsEditing(false);
-  };
+  if (!profile) {
+    return (
+      <div className="flex justify-center items-center h-screen">
+        <p className="text-gray-600 text-lg">読み込み中...</p>
+      </div>
+    );
+  }
 
   return (
-    <div className="max-w-sm mx-auto p-6 bg-white shadow-md rounded-lg relative text-center">
-      {/* 編集ボタン（右上） */}
-      {!isEditing && (
-        <button
-          onClick={() => setIsEditing(true)}
-          className="absolute top-4 right-4 text-blue-600 hover:underline text-sm"
-        >
-          ✏️ 編集
-        </button>
-      )}
+    <div className="max-w-md mx-auto mt-10 px-6 py-8 bg-white shadow-xl rounded-2xl text-center flex flex-col items-center">
+      {/* 写真 */}
+      <img
+        src={profile.imageURL}
+        alt={`${profile.userName}のプロフィール画像`}
+        className="w-32 h-32 rounded-full object-cover border-4 border-blue-400 shadow mb-4"
+      />
 
-      {/* キャンセルボタン（左上・編集モード時） */}
-      {isEditing && (
-        <button
-          onClick={handleCancel}
-          className="absolute top-4 left-4 text-blue-600 hover:underline text-sm"
-        >
-          ← 戻る
-        </button>
-      )}
+      {/* 名前 */}
+      <h2 className="text-2xl font-bold text-gray-800 mb-2">{profile.userName}</h2>
 
-      {/* プロフィール写真 */}
-      <div className="flex justify-center mb-4">
-        <img
-          src={isEditing ? tempProfile.photoUrl : profile.photoUrl}
-          alt="プロフィール写真"
-          className="w-32 h-32 rounded-full object-cover border-4 border-blue-400"
-        />
+      {/* 一言 */}
+      <p className="text-gray-600 mb-6 text-base px-2">{profile.content}</p>
+
+      {/* 下段：専門領域・挑戦中 */}
+      <div className="w-full flex justify-between text-left text-sm text-gray-700">
+        <div>
+          <span className="block text-gray-500 text-xs font-semibold">専門領域</span>
+          <span>{profile.expert}</span>
+        </div>
+        <div className="text-left">
+          <span className="block text-gray-500 text-xs font-semibold">挑戦中</span>
+          <span>{profile.licenseName}</span>
+        </div>
       </div>
-
-      {/* 写真選択（編集モード時のみ表示） */}
-      {isEditing && (
-        <div className="flex justify-center space-x-3 mb-6">
-          {photoOptions.map((url) => (
-            <img
-              key={url}
-              src={url}
-              alt="候補写真"
-              className={`w-16 h-16 rounded-full object-cover cursor-pointer border-2 ${
-                tempProfile.photoUrl === url ? 'border-blue-600' : 'border-transparent'
-              }`}
-              onClick={() => handlePhotoSelect(url)}
-              title="クリックして選択"
-            />
-          ))}
-        </div>
-      )}
-
-      {/* 各項目 */}
-      <ProfileField
-        label="名前"
-        value={isEditing ? tempProfile.name : profile.name}
-        editable={isEditing}
-        onChange={(val) => handleChange('name', val)}
-      />
-
-      <ProfileField
-        label="部署"
-        value={isEditing ? tempProfile.department : profile.department}
-        editable={isEditing}
-        onChange={(val) => handleChange('department', val)}
-      />
-
-      <ProfileField
-        label="一言"
-        value={isEditing ? tempProfile.message : profile.message}
-        editable={isEditing}
-        onChange={(val) => handleChange('message', val)}
-      />
-
-      <ProfileField
-        label="専門領域"
-        value={isEditing ? tempProfile.expertise : profile.expertise}
-        editable={isEditing}
-        onChange={(val) => handleChange('expertise', val)}
-      />
-
-      <ProfileField
-        label="挑戦中"
-        value={isEditing ? tempProfile.certification : profile.certification}
-        editable={isEditing}
-        onChange={(val) => handleChange('certification', val)}
-      />
-
-      {/* 保存ボタン（中央下部） */}
-      {isEditing && (
-        <div className="mt-6 text-center">
-          <button
-            onClick={handleSave}
-            className="bg-blue-600 text-white px-6 py-2 rounded-full hover:bg-blue-700 transition"
-          >
-            ✅ 保存
-          </button>
-        </div>
-      )}
     </div>
   );
 };
-
-const ProfileField = ({
-  label,
-  value,
-  editable,
-  onChange,
-}: {
-  label: string;
-  value: string;
-  editable: boolean;
-  onChange: (value: string) => void;
-}) => (
-  <div className="mb-4 text-left">
-    <label className="block text-gray-600 mb-1 font-semibold">{label}</label>
-    {editable ? (
-      <input
-        type="text"
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400 transition"
-      />
-    ) : (
-      <p className="text-gray-800">{value}</p>
-    )}
-  </div>
-);
 
 export default Others_profile;
