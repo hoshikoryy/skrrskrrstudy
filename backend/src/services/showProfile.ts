@@ -63,26 +63,31 @@ export async function showProfile(
     const licenseId = studying[0]
     console.log("study", studying);
     console.log("licenseId", licenseId);
+    let license; // ① if/elseの外で 'let' で定義する
+    if (licenseId === undefined) {
+      console.log("licenseId", licenseId);
+      license = [{ licenseName: "null" }];
+    } else {
+    //   console.log("licenseId", licenseId); 
+      const licenseScanCommand = new ScanCommand({
+        TableName: LICENSE_TABLE_NAME,
+        FilterExpression: "licenseId = :lid",
+        ExpressionAttributeValues: {
+          ":lid": licenseId,
+        },
+        ProjectionExpression: "licenseName",
+      });
 
+      const [licenseResponse] = await Promise.all([
+        docClient.send(licenseScanCommand),
+      ]);
+      license = licenseResponse.Items || [];
+    //   license = {...license[0]};
+    }
+    console.log("OK");
+    console.log(license);
 
-    const licenseScanCommand = new ScanCommand({
-      TableName: LICENSE_TABLE_NAME,
-      FilterExpression: "licenseId = :lid",
-      ExpressionAttributeValues: {
-        ":lid": licenseId,
-      },
-      ProjectionExpression: "licenseName",
-    });
-
-
-    const [licenseResponse] = await Promise.all([
-      docClient.send(licenseScanCommand),
-    ]);
-
-    const license = licenseResponse.Items || [];
-    // abc = { user_p, license };
-    // console.log(abc["license"])
-
+    
     return { ...user_p[0], ...license[0] };
   } catch (error) {
     throw new Error("Failed to fetch profiles or licenses from DynamoDB", {
