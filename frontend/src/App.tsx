@@ -5,6 +5,11 @@ import TaskProgress from './components/taskprogress.tsx';
 import LicenseChoice from './components/license_choice.tsx';
 import Profile from './components/IDcheck.tsx';
 import PageWithFooterAndInput from './components/chat.tsx';
+<<<<<<< Updated upstream
+=======
+import Community from './components/Community_List.tsx';
+import Profile from './components/IDcheck.tsx';
+>>>>>>> Stashed changes
 
 // ナビゲーション（上部）項目
 const navItems = [
@@ -44,6 +49,7 @@ function FooterNavItem({ to, icon, label }: { to: string; icon: string; label: s
 export default function App() {
   return (
     <Router>
+<<<<<<< Updated upstream
   <div className="h-screen overflow-hidden bg-gradient-to-br from-blue-50 to-white font-sans text-gray-800">
     
     {/* ヘッダー */}
@@ -88,6 +94,41 @@ export default function App() {
     </footer>
   </div>
 </Router>
+=======
+      <div className="fixed inset-0 overflow-hidden bg-gradient-to-br from-blue-50 to-white font-sans text-gray-800">
+        {/* ヘッダー */}
+        <nav className="fixed top-0 left-0 w-full bg-white shadow-md py-4 px-6 z-50">
+          <ul className="flex justify-center space-x-6 text-sm font-medium">
+            {navItems.map(({ path, label }) => (
+              <li key={path}>
+                <NavLink
+                  to={path}
+                  className={({ isActive }: { isActive: boolean }) =>
+                    isActive
+                      ? 'text-white bg-blue-500 px-4 py-2 rounded-full shadow'
+                      : 'text-blue-600 hover:text-blue-800 hover:underline'
+                  }
+                >
+                  {label}
+                </NavLink>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        
+        {/* メイン */}
+        <main className="pt-[50px] pb-[42px] h-[calc(100vh-50px-42px)] px-4 overflow-hidden">
+          <Routes>
+            <Route path="/" element={<Login />} />
+            <Route path="/License_choice" element={<LicenseChoice />} />
+            <Route path="/about" element={<TaskList />} />
+            <Route path="/task" element={<TaskProgress />} />
+            <Route path="/IDcheck" element={<Profile />} />
+            <Route path="/chat" element={<PageWithFooterAndInput />} />
+            <Route path="/Community_List" element={<Community />} />
+          </Routes>
+        </main>
+>>>>>>> Stashed changes
 
   );
 }
