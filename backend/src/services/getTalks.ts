@@ -6,6 +6,8 @@ import { docClient } from "../url";
 // DynamoDBのテーブル名
 const TALK_TABLE_NAME = "talk_table"
 
+
+
 /**
  * 特定の licenseId に紐づくタスクを取得し、time属性が新しい順にソートして返す
  * @param licenseId フィルタリング対象のライセンスID

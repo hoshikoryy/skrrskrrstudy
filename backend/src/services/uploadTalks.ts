@@ -2,8 +2,7 @@ import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
 import { DynamoDBDocumentClient, ScanCommand, PutCommand } from "@aws-sdk/lib-dynamodb";
 import { v4 as uuidv4 } from 'uuid'; // 新しいタスクIDを生成するために使用
 // import { License } from "../models/license"; // License型の定義パスに合わせてください
-import { Progress } from "../models/progress";     // Task型の定義パスに合わせてください
-import { getTemplateTasks } from "./makeTemplateTask"
+import { Talk } from "../models/talk";     // Task型の定義パスに合わせてください
 import { docClient } from "../url";
 
 
@@ -11,65 +10,61 @@ import { docClient } from "../url";
 // const LICENSE_TABLE_NAME ="license_table"
 const TALK_TABLE_NAME = "talk_table"
 
+function formatToCustomISO(date) {
+  const year = date.getFullYear();
+  const month = (date.getMonth() + 1).toString().padStart(2, '0'); // Months are 0-indexed
+  const day = date.getDate().toString().padStart(2, '0');
+  const hours = date.getHours().toString().padStart(2, '0');
+  const minutes = date.getMinutes().toString().padStart(2, '0');
+  const seconds = date.getSeconds().toString().padStart(2, '0');
 
+  // Get the timezone offset in minutes and convert to hours and minutes
+  const offset = date.getTimezoneOffset(); // Returns offset in minutes from UTC
+  const offsetHours = Math.floor(Math.abs(offset) / 60).toString().padStart(2, '0');
+  const offsetMinutes = (Math.abs(offset) % 60).toString().padStart(2, '0');
+  const offsetSign = offset > 0 ? '-' : '+'; // UTC-05:00 means offset is +300 minutes, so sign is '-'
 
-export const uploadTalks = async (event: { licenseId?: string; userId?: string; content?: content }) => {
+  return `${year}-${month}-${day}T${hours}:${minutes}:${seconds}${offsetSign}${offsetHours}:${offsetMinutes}`;
+}
+
+export const uploadTalks = async (event: { licenseId?: string; userId?: string; content?: string }) => {
   const { licenseId, userId, content } = event;
 
-  // licenseIdが提供されていない場合、エラーとして返す
-  if (!licenseId) {
-    console.error("エラー: イベントでlicenseIdが提供されていません。");
-    return {
-      statusCode: 400, // Bad Request
-      body: JSON.stringify({ message: "エラー: licenseIdは必須です。" }),
-    };
-  }
-
   try {
-
-    let addedCount = 0; // 追加されたタスクの数
-    const errors: any[] = []; // エラーが発生したタスクのリスト
-
+    const now = new Date(); // Gets the current date and time
+    const formattedDate = formatToCustomISO(now);
+    console.log(formattedDate);
     // 新しいタスクIDを生成し、テンプレートフラグをfalseに設定してコピー
-    const newTask: Progress = {
-    progressId: uuidv4(), // 新しいユニークなIDを生成
-    userId: userId,
-    taskId: task.taskId,
-    completed: false, // これはテンプレートではなくなったことを示す
+    const newTalk: Talk = {
+        talkId: uuidv4(), // 新しいユニークなIDを生成
+        licenseId: licenseId,
+        userId: userId,
+        time: formattedDate,
+        content: content, 
     };
-
+    console.log(newTalk)
     const putCommand = new PutCommand({
-    TableName: PROGRESS_TABLE_NAME, // タスクを追加する対象テーブル
-    Item: newTask, // 追加するタスクアイテム
+      TableName: TALK_TABLE_NAME, // タスクを追加する対象テーブル
+      Item: newTalk, // 追加するタスクアイテム
     });
 
     try {
         await docClient.send(putCommand); // DynamoDBにタスクを書き込み
-        addedCount++;
     } catch (error) {
-    console.error(`タスク ${task.taskId} を ${PROGRESS_TABLE_NAME} に追加できませんでした:`, error);
-    errors.push({ taskId: task.taskId, error: (error as Error).message });
-    }
-    }
-
-    console.log(`${addedCount} 個のタスクが ${PROGRESS_TABLE_NAME} に正常に追加されました。`);
-    if (errors.length > 0) {
-      console.warn(`タスク追加中に ${errors.length} 個のエラーが発生しました。`);
+        console.error(`トーク ${newTalk.talkId} を ${TALK_TABLE_NAME} に追加できませんでした:`, error);
     }
 
     return {
       statusCode: 200,
       body: JSON.stringify({
-        message: `${addedCount} 個のタスクが ${PROGRESS_TABLE_NAME} に正常に追加されました。`,
-        addedCount: addedCount,
-        errors: errors,
+        message: `$トークが ${TALK_TABLE_NAME} に正常に追加されました。`,
       }),
     };
   } catch (error) {
     console.error("Lambdaハンドラでエラーが発生しました:", error);
     return {
       statusCode: 500,
-      body: JSON.stringify({ message: "タスクの処理に失敗しました。", error: (error as Error).message }),
+      body: JSON.stringify({ message: "トークの処理に失敗しました。", error: (error as Error).message }),
     };
   }
 };
