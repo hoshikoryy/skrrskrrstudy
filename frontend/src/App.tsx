@@ -4,6 +4,7 @@ import TaskList from './components/taskcontents.tsx';
 import TaskProgress from './components/taskprogress.tsx';
 import LicenseChoice from './components/license_choice.tsx';
 import PageWithFooterAndInput from './components/chat.tsx';
+import Profile from './components/IDcheck.tsx';
 import Community from './components/Community_List.tsx';
 import My_profile from './components/My_profile.tsx'
 import Others_profile from './components/Others_profile.tsx'

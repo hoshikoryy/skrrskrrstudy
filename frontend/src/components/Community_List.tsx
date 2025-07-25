@@ -13,8 +13,7 @@ export default function CommunitySelect() {
       ? selected.filter(n => n !== name)
       : [name];
     setSelected(newSelection);
-    navigate('/task', { state: { selected: newSelection } });
-    //  '/task' の部分を変更したらチャット画面に遷移するはず
+    navigate('/chat', { state: { selected: newSelection } });
   };
 
   return (
