@@ -22,7 +22,6 @@ import { showProfile } from "./services/showProfile";
 import { serve } from "@hono/node-server";
 import { Youch } from "youch";
 import { consola } from "consola";
-import{ showProfile } from "./services/dynamoDBService";
 consola.wrapConsole();
 
 const IN_DEV = process.env.NODE_ENV === "development";
@@ -159,7 +158,7 @@ app.get("/getUserData", async (c) => {
     // return c.json(result);
   } catch (error) {
     console.error(error);
-    return c.json({ error: "Failed to fetch user data" }, 500);
+    return c.json({ error: "Failed to fetch user or license data" }, 500);
   }
 });
 
