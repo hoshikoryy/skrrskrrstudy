@@ -22,7 +22,8 @@ import { showProfile } from "./services/showProfile";
 import { serve } from "@hono/node-server";
 import { Youch } from "youch";
 import { consola } from "consola";
-// import{ showProfile } from "./services/dynamoDBService";
+import { uploadTalks } from "./services/uploadTalks";
+
 consola.wrapConsole();
 
 const IN_DEV = process.env.NODE_ENV === "development";
@@ -159,7 +160,7 @@ app.get("/getUserData", async (c) => {
     // return c.json(result);
   } catch (error) {
     console.error(error);
-    return c.json({ error: "Failed to fetch user data" }, 500);
+    return c.json({ error: "Failed to fetch user or license data" }, 500);
   }
 });
 
@@ -208,6 +209,17 @@ app.post("/getUserData", async (c) => {
   }
 });
 
+app.get("/uploadTalks", async (c) => {
+  // http://localhost:3000/uploadTalk?lisenceId=AWSのID&userId=1a1a&content=内容
+  const licenseId = c.req.query("lisenceId")
+  const userId = c.req.query("userId")
+  const content = c.req.query("content")
+  console.log(licenseId)
+  console.log(userId)
+  console.log(content)
+  const result = await uploadTalks({licenseId, userId, content });
+  return c.json(result);
+});
 
 
 // エラーが発生した場合のハンドラ（）
