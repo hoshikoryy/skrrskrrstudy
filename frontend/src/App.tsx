@@ -8,6 +8,7 @@ import Profile from './components/IDcheck.tsx';
 import Community from './components/Community_List.tsx';
 import My_profile from './components/My_profile.tsx'
 import Others_profile from './components/Others_profile.tsx'
+import Profile from './components/IDcheck.tsx';
 
 // ナビゲーション（上部）項目
 const navItems = [

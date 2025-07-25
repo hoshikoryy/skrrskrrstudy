@@ -23,6 +23,7 @@ import { serve } from "@hono/node-server";
 import { Youch } from "youch";
 import { consola } from "consola";
 import { uploadTalks } from "./services/uploadTalks";
+
 consola.wrapConsole();
 
 const IN_DEV = process.env.NODE_ENV === "development";
