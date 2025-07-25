@@ -6,16 +6,7 @@ import { Task } from "../models/task";     // Task型の定義パスに合わせ
 import { Progress } from "../models/progress";
 import { Studying } from "../models/studying";
 import { QueryCommand } from "@aws-sdk/lib-dynamodb";
-// 環境変数に応じて設定を切り替え
-const isDevelopment = process.env.NODE_ENV === "development";
-
-// DynamoDBクライアントの初期化
-const dbClient = new DynamoDBClient({
-  region: "ap-northeast-1",
-   ...(isDevelopment && { endpoint: "http://localhost:8000" }),
-});
-
-const docClient = DynamoDBDocumentClient.from(dbClient);
+import { docClient } from "../url";
 
 // DynamoDBのテーブル名
 const USER_TABLE_NAME = "user_table";
