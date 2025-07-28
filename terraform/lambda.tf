@@ -102,3 +102,68 @@ resource "aws_lambda_permission" "api_gateway_lambda" {
   principal     = "apigateway.amazonaws.com"
   source_arn    = "${aws_apigatewayv2_api.user_api.execution_arn}/*/*"
 }
+
+
+# ここからS3を通してimgを取ってくる
+
+
+# Lambda 関数が引き受ける IAM ロール
+# 既存の 'lambda_exec_role' を使用する場合はこのブロックは不要です。
+# ただし、S3アクセス権限が 'lambda_exec_role' に付与されているか確認が必要です。
+resource "aws_iam_role" "lambda_s3_access_role" {
+  name = var.lambda_s3_role_name # 新しい変数名、既存のロール名と重複しないように
+  
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17",
+    Statement = [
+      {
+        Action = "sts:AssumeRole",
+        Effect = "Allow",
+        Principal = {
+          Service = "lambda.amazonaws.com"
+        }
+      }
+    ]
+  })
+
+  tags = {
+    Project = "ImageService"
+    Environment = var.environment
+  }
+}
+
+# --- オプション: カスタムポリシーで特定のS3バケットへのアクセスを制限する場合 ---
+resource "aws_iam_policy" "s3_get_object_policy" {
+  name        = "${var.lambda_s3_role_name}-s3-get-object-policy"
+  description = "Allows Lambda to get objects from specific S3 bucket"
+
+  policy = jsonencode({
+    Version = "2012-10-17",
+    Statement = [
+      {
+        Action = [
+          "s3:GetObject",
+        ],
+        Effect = "Allow",
+        Resource = [
+          "arn:aws:s3:::${var.s3_bucket_name}",     # バケット自体へのアクセス
+          "arn:aws:s3:::${var.s3_bucket_name}/*"  # バケット内のすべてのオブジェクトへのアクセス
+        ]
+      }
+    ]
+  })
+}
+
+# 作成したカスタムポリシーを Lambda ロールにアタッチ
+resource "aws_iam_role_policy_attachment" "lambda_s3_get_object_policy_attachment" {
+  role       = aws_iam_role.lambda_s3_access_role.name
+  policy_arn = aws_iam_policy.s3_get_object_policy.arn
+}
+# --- オプションここまで ---
+
+# CloudWatch Logs への書き込み権限 (Lambda のログ出力に必須)
+# 既存の 'lambda_exec_role' にこのポリシーが含まれている場合は、このブロックは不要です。
+resource "aws_iam_role_policy_attachment" "lambda_basic_execution_for_s3_lambda" {
+  role       = aws_iam_role.lambda_s3_access_role.name
+  policy_arn = "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+}

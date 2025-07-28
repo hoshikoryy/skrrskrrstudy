@@ -27,3 +27,8 @@ output "amplify_app_url" {
   description = "Amplify app URL"
   value       = local.frontend_url
 }
+
+output "lambda_s3_access_role_arn" {
+  description = "The ARN of the IAM role for Lambda with S3 access."
+  value       = aws_iam_role.lambda_s3_access_role.arn
+}
