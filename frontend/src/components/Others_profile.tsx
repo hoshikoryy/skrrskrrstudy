@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import type { Progress } from "../types/progress";
-import { getUserId } from '../hooks/userId';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { getUserId } from '../hooks/userId'; // ← ログイン中のID取得
+import { BASE_URL } from "../types/url";
 
 type Profile = {
   userName: string;
@@ -13,18 +14,29 @@ type Profile = {
 
 const Others_profile = () => {
   const [profile, setProfile] = useState<Profile | null>(null);
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  const searchParams = new URLSearchParams(location.search);
+  const userIdFromURL = searchParams.get("userId");
+  const myUserId = getUserId(); // ← ログインユーザーのID
 
   useEffect(() => {
-    const uid = getUserId();
-    if (!uid) return;
+    // 自分自身のIDだったら /myProfile にリダイレクト
+    if (userIdFromURL && userIdFromURL === myUserId) {
+      navigate('/My_profile');
+      return;
+    }
 
-    fetch(`http://localhost:3000/getUserData?userId=${uid}`)
+    if (!userIdFromURL) return;
+
+    fetch(`${BASE_URL}/getUserData?userId=${userIdFromURL}`)
       .then((res) => res.json())
       .then((data) => setProfile(data))
       .catch((err) => {
         console.error('プロフィールの取得に失敗しました', err);
       });
-  }, []);
+  }, [userIdFromURL, myUserId, navigate]);
 
   if (!profile) {
     return (
@@ -35,8 +47,16 @@ const Others_profile = () => {
   }
 
   return (
-    <div className="max-w-md mx-auto mt-10 px-6 py-8 bg-white shadow-xl rounded-2xl text-center flex flex-col items-center">
-      {/* 写真 */}
+    <div className="max-w-md mx-auto mt-10 px-6 py-8 bg-white shadow-xl rounded-2xl text-center flex flex-col items-center relative">
+      {/* 戻るボタン */}
+      <button
+        onClick={() => navigate(-1)}
+        className="absolute top-4 left-4 text-sm text-blue-600 border border-blue-600 px-3 py-1 rounded hover:bg-blue-50"
+      >
+        ← 戻る
+      </button>
+
+      {/* プロフィール画像 */}
       <img
         src={profile.imageURL}
         alt={`${profile.userName}のプロフィール画像`}
@@ -49,13 +69,13 @@ const Others_profile = () => {
       {/* 一言 */}
       <p className="text-gray-600 mb-6 text-base px-2">{profile.content}</p>
 
-      {/* 下段：専門領域・挑戦中 */}
+      {/* 専門・ライセンス */}
       <div className="w-full flex justify-between text-left text-sm text-gray-700">
         <div>
           <span className="block text-gray-500 text-xs font-semibold">専門領域</span>
           <span>{profile.expert}</span>
         </div>
-        <div className="text-left">
+        <div>
           <span className="block text-gray-500 text-xs font-semibold">挑戦中</span>
           <span>{profile.licenseName}</span>
         </div>

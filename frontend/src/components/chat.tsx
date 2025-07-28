@@ -121,15 +121,38 @@ export default function PageWithHeaderFooterInput() {
   };
 
   // UI操作
-  const handleSend = () => {
-    if (!message.trim()) return;
-    console.log("送信:", message);
-    setMessage("");
-    // 送信処理はここに追加
-  };
+ const handleSend = () => {
+  if (!message.trim()) return;
 
-  const atherprofile = () => {
-    navigate('/IDcheck');
+  const userId = localStorage.getItem("userId");
+  if (!userId || !licenseId) return;
+
+  const msg = message;
+  setMessage("");
+
+  fetch(`${BASE_URL}/uploadTalks?lisenceId=${encodeURIComponent(licenseId)}&userId=${encodeURIComponent(userId)}&content=${encodeURIComponent(msg)}`)
+    .then(response => response.json())
+    .then(data => {
+      console.log("送信成功:", data);
+
+      // 強制的にログを再取得する（ここがポイント）
+      setChatLogs([]); // 一旦空にする
+      fetchLogs(1, 10);
+      setStart(1);
+      setEnd(10);
+      setHasMore(true);
+    })
+    .catch(error => {
+      console.error("送信エラー:", error);
+    });
+};
+
+
+
+  const atherprofile = (userId: string) => {
+
+   console.log("画像がクリックされたユーザーID:", userId);
+   navigate(`/Others_profile?userId=${userId}`);
   };
 
   return (
@@ -160,7 +183,7 @@ export default function PageWithHeaderFooterInput() {
             const user = users.find(u => u.userId === log.userId);
             return (
               <div key={log.talkId} className="mb-4 flex items-start gap-3">
-                <button onClick={atherprofile} className="flex-shrink-0 cursor-pointer">
+                <button onClick={() => atherprofile(log.userId)} className="flex-shrink-0 cursor-pointer">
                 <img
                   src={user?.imageURL || "https://placehold.jp/40x40.png"}
                   alt="User Icon"
