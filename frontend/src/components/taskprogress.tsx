@@ -3,6 +3,9 @@ import type { Progress } from "../types/progress";
 import type { Task } from "../types/task";
 import { BASE_URL } from "../types/url";
 import { getUserId } from "../hooks/userId";
+// import A from './pic/aws.png'; // CommunitySelect.tsx から見た相対パス
+
+
 
 interface SimplePieChartProps {
   completedCount: number;
@@ -17,42 +20,53 @@ function SimplePieChart({ completedCount, totalCount, size = 160 }: SimplePieCha
   const completedLength = circumference * percent;
 
   return (
-    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
-      {/* 背景の未完了グレー円 */}
-      <circle
-        cx={size / 2}
-        cy={size / 2}
-        r={radius}
-        fill="none"
-        stroke="#e5e7eb"
-        strokeWidth={20}
-      />
-      {/* 完了部分の緑円 */}
-      <circle
-        cx={size / 2}
-        cy={size / 2}
-        r={radius}
-        fill="none"
-        stroke="#34d399"
-        strokeWidth={20}
-        strokeDasharray={`${completedLength} ${circumference - completedLength}`}
-        strokeDashoffset={circumference} // 12時の位置からスタート
-        strokeLinecap="round"
-        transform={`rotate(-90 ${size / 2} ${size / 2})`} // 上から開始するため回転
-      />
-      {/* 中央のパーセント表示 */}
-      <text
-        x="50%"
-        y="50%"
-        dominantBaseline="middle"
-        textAnchor="middle"
-        fontSize={size * 0.2}
-        fill="#111"
-        fontWeight="bold"
-      >
-        {totalCount > 0 ? `${Math.round(percent * 100)}%` : "0%"}
-      </text>
-    </svg>
+    <div style={{ width: size * 3.6, height: size + 140, textAlign: 'center' }}>
+      <img src ="public/aws.png"/>
+        {/* src={A}
+        alt="Lambdaロゴ"
+        style={{
+          width: '130px',          // 大きめの幅を指定
+          height: 'auto',          // 高さは自動調整
+          display: 'block',        // ブロック要素にして
+          margin: '0 auto 0px',   // 上下中央寄せ（下に余白20px）
+          objectFit: 'contain',
+        }}
+      /> */}
+
+      <svg width={size * 3.6} height={size + 140}>
+        {/* 背景の未完了グレーバー */}
+        <rect
+          x={(size * 0.05) * 3.6}
+          y={size / 2 - 5} // 下げすぎないように調整
+          width={(size * 0.9) * 3.6}
+          height={20}
+          rx={10}
+          fill="#e5e7eb"
+        />
+        <rect
+          x={(size * 0.05) * 3.6}
+          y={size / 2 - 5}
+          width={((size * 0.9) * 3.6) * (completedCount / totalCount)}
+          height={20}
+          rx={10}
+          fill="#34d399"
+        />
+
+        {/* 中央のパーセント表示 */}
+        <text
+          x="50%"
+          y={size * 0.35} // px指定で調整
+          dominantBaseline="middle"
+          textAnchor="middle"
+          fontSize={size * 0.2}
+          fill="#111"
+          fontWeight="bold"
+        >
+          {totalCount > 0 ? `${Math.round(percent * 100)}%` : "0%"}
+        </text>
+      </svg>
+    </div>
+
   );
 }
 
@@ -152,7 +166,7 @@ export default function ProgressManager() {
       {/* グラフ部分（固定高さ） */}
       <div
         className="bg-white shadow-md rounded-xl p-6 mb-6 flex justify-center"
-        style={{ flexShrink: 0, height: 200 }}
+        style={{ flexShrink: 0, height: 250 }}
       >
         <SimplePieChart completedCount={completedCount} totalCount={totalCount} />
       </div>
