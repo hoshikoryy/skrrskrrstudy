@@ -50,29 +50,32 @@ const LicenseChoice: React.FC = () => {
         ) : error ? (
           <p className="text-center text-red-500">{error}</p>
         ) : (
-          <ul className="space-y-4">
-            {licenses.map((license) => (
-              <li
-                key={license.licenseId}
-                className="flex items-center justify-between bg-blue-50 dark:bg-gray-800 border border-blue-200 dark:border-gray-700 rounded-lg p-4 shadow-sm hover:shadow-md transition-shadow"
-              >
-                <div>
-                  <p className="text-lg font-semibold text-gray-800 dark:text-white">
-                    {license.licenseName}
-                  </p>
-                  <p className="text-sm text-gray-600 dark:text-gray-400">
-                    カテゴリ: {license.category}
-                  </p>
-                </div>
-                <button
-                  onClick={() => handleSelect(license)}
-                  className="bg-blue-600 hover:bg-blue-700 text-white font-medium py-1.5 px-4 rounded-md transition-all"
-                >
-                  選択
-                </button>
-              </li>
-            ))}
-          </ul>
+          <div className="overflow-y-auto max-h-[60vh] pr-2 pb-24">
+  <ul className="space-y-4">
+    {licenses.map((license) => (
+      <li
+        key={license.licenseId}
+        className="flex items-center justify-between bg-blue-50 dark:bg-gray-800 border border-blue-200 dark:border-gray-700 rounded-lg p-4 shadow-sm hover:shadow-md transition-shadow"
+      >
+        <div>
+          <p className="text-lg font-semibold text-gray-800 dark:text-white">
+            {license.licenseName}
+          </p>
+          <p className="text-sm text-gray-600 dark:text-gray-400">
+            カテゴリ: {license.category}
+          </p>
+        </div>
+        <button
+          onClick={() => handleSelect(license)}
+          className="bg-blue-600 hover:bg-blue-700 text-white font-medium py-1.5 px-4 rounded-md transition-all"
+        >
+          選択
+        </button>
+      </li>
+    ))}
+  </ul>
+</div>
+
         )}
       </div>
     </div>

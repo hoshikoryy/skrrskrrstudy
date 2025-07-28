@@ -71,7 +71,9 @@ function AppContent() {
   return (
     <div className="fixed inset-0 overflow-hidden bg-gradient-to-br from-blue-50 to-white font-sans text-gray-800">
       {/* ヘッダー */}
-      <nav className="fixed top-0 left-0 w-full bg-white shadow-md py-4 px-6 z-50">
+
+      {/* <nav className="fixed top-0 left-0 w-full bg-white shadow-md py-4 px-6 z-50">
+
         <ul className="flex justify-center space-x-6 text-sm font-medium">
           {navItems.map(({ path, label }) => (
             <li key={path}>
@@ -88,7 +90,9 @@ function AppContent() {
             </li>
           ))}
         </ul>
-      </nav>
+
+      </nav> */}
+
 
       {/* メインコンテンツ */}
       <main className="pt-[50px] pb-[42px] h-[calc(100vh-50px-42px)] px-4 overflow-hidden">
