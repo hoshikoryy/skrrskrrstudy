@@ -5,6 +5,7 @@ import { users } from "./testData/user_table";
 import { licenses } from "./testData/license_table";
 import { tasks } from "./testData/task_table";
 import { talks } from "./testData/talk_table";
+import { images } from "./testData/image_table";
 
 
 // DynamoDBクライアントの初期化（ローカル用）
@@ -72,6 +73,18 @@ async function seedData() {
       }
       console.log("[トークデータ投入完了]");
       console.log("\n--- 全てのダミーデータ投入が完了しました！ ---");
+
+      // --- 画像データの投入 ---
+      console.log("\n[画像データ投入開始]");
+      for (const image of images) {
+        const command = new PutCommand({
+          TableName: "image_table", // 画像テーブル名
+          Item: image,
+        });
+        await docClient.send(command);
+        console.log(`✅ 画像追加: ${image.fileName} (ID: ${image.imageId})`);
+      }
+      console.log("[画像データ投入完了]");
 
   } catch (error) {
     console.error("\n--- エラーが発生しました ---");

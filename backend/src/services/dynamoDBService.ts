@@ -5,7 +5,8 @@ import { License } from "../models/license"; // License型の定義パスに合�
 import { Task } from "../models/task";     // Task型の定義パスに合わせてください
 import { Progress } from "../models/progress";
 import { Studying } from "../models/studying";
-import { Talk } from "../models/talk"
+import { Talk } from "../models/talk";
+import { Image } from "../models/image";
 import { docClient } from "../url";
 // DynamoDBのテーブル名
 const USER_TABLE_NAME = "user_table";
@@ -14,6 +15,7 @@ const TASK_TABLE_NAME = "task_table"
 const PROGRESS_TABLE_NAME = "progress_table"
 const STUDYING_TABLE_NAME = "studying_table"
 const TALK_TABLE_NAME = "talk_table"
+const IMAGE_TABLE_NAME = "image_table"
 
 /**
  * すべてのユーザーを取得する
@@ -122,6 +124,25 @@ export async function getAllTalks(): Promise<Talk[]> {
   try {
     const response = await docClient.send(command);
     return (response.Items as Talk[]) || []; // Task[]としてアサーション
+  } catch (error) {
+    throw new Error("Failed to fetch tasks from DynamoDB", { cause: error });
+  }
+}
+
+
+/**
+ * すべてのタスクを取得する
+ * @returns DynamoDBから取得したタスクオブジェクトの配列、または空の配列
+ * @throws Error DynamoDBからのタスク取得に失敗した場合
+ */
+export async function getAllImages(): Promise<Image[]> {
+  const command = new ScanCommand({
+    TableName: IMAGE_TABLE_NAME, // タスクテーブル名を使用
+  });
+
+  try {
+    const response = await docClient.send(command);
+    return (response.Items as Image[]) || []; // Task[]としてアサーション
   } catch (error) {
     throw new Error("Failed to fetch tasks from DynamoDB", { cause: error });
   }
