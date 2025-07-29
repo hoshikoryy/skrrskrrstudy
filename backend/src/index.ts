@@ -7,6 +7,7 @@ import { getAllLicenses } from "./services/dynamoDBService";
 import { getAllTasks } from "./services/dynamoDBService";
 import { getAllStudying } from "./services/dynamoDBService";
 import { getAllProgress } from "./services/dynamoDBService";
+import { getAllImages } from "./services/dynamoDBService";
 import { insertProgress } from "./services/insertProgress";
 import { getTemplateTasks } from "./services/makeTemplateTask";
 import { getUserByEmail } from "./services/confirmUser";
@@ -24,6 +25,7 @@ import { Youch } from "youch";
 import { consola } from "consola";
 import { uploadTalks } from "./services/uploadTalks";
 import { AllUserTasks } from "./services/allusertasks";
+import { getRandImage } from "./services/getImage";
 
 consola.wrapConsole();
 
@@ -64,6 +66,10 @@ app.get("/studying", async (c) => {
 app.get("/talks", async (c) => {
   const talks = await getAllTalks();
   return c.json(talks);
+});
+app.get("/images", async (c) => {
+  const images = await getAllImages();
+  return c.json(images);
 });
 
 app.get("/templates", async (c) => {
@@ -238,6 +244,12 @@ app.get("/usertasks", async (c) =>{
   }
 });
 
+
+app.get("/randImage", async (c) => {
+  // 例http://localhost:3000/randImage
+  const images = await getRandImage();
+  return c.json(images);
+});
 
 // エラーが発生した場合のハンドラ（）
 app.onError(async (error, c) => {
