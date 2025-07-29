@@ -14,6 +14,7 @@ import Profile from './components/IDcheck.tsx';
 import Community from './components/Community_List.tsx';
 import My_profile from './components/My_profile.tsx';
 import Others_profile from './components/Others_profile.tsx';
+import Title from './components/start.tsx';
 
 // ナビゲーション（上部）項目
 const navItems = [
@@ -66,7 +67,7 @@ function FooterNavItem({
 // useLocation は Router 内で使う必要があるので、App を別コンポーネントに分ける
 function AppContent() {
   const location = useLocation();
-  const isLoginPage = location.pathname === '/';
+  const hideFooter = location.pathname === '/' || location.pathname === '/login';
 
   return (
     <div className="fixed inset-0 overflow-hidden bg-gradient-to-br from-blue-50 to-white font-sans text-gray-800">
@@ -97,7 +98,8 @@ function AppContent() {
       {/* メインコンテンツ */}
       <main className="pt-[50px] pb-[42px] h-[calc(100vh-50px-42px)] px-4 overflow-hidden">
         <Routes>
-          <Route path="/" element={<Login />} />
+          <Route path="/" element={<Title />} />
+          <Route path="/login" element={<Login />} />
           <Route path="/License_choice" element={<LicenseChoice />} />
           <Route path="/about" element={<TaskList />} />
           <Route path="/task" element={<TaskProgress />} />
@@ -110,7 +112,7 @@ function AppContent() {
       </main>
 
       {/* フッター：ログインページ以外で表示 */}
-      {!isLoginPage && (
+      {!hideFooter && (
         <footer className="fixed bottom-0 left-0 w-full bg-white border-t shadow-inner dark:bg-gray-900 dark:border-gray-700 z-40">
           <nav className="grid grid-cols-4 text-center py-2">
             {footerItems.map((item) => (
