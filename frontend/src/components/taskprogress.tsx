@@ -1,64 +1,93 @@
 import { useEffect, useState } from "react";
-import type { Progress } from "../types/progress";
-import type { Task } from "../types/task";
-import { BASE_URL } from "../types/url";
-import { getUserId } from "../hooks/userId";
-// import A from './pic/aws.png'; // CommunitySelect.tsx から見た相対パス
+import type { Progress } from "../types/progress"; // 進捗情報の型定義
+import type { Task } from "../types/task"; // タスク情報の型定義
+import { BASE_URL } from "../types/url"; // APIのベースURL
+import { getUserId } from "../hooks/userId"; // ユーザーID取得フック
 
-
-
-interface SimplePieChartProps {
-  completedCount: number;
-  totalCount: number;
-  size?: number; // 円グラフのサイズ(px)
+// プロパティの型定義
+interface SimpleBarChartProps {
+  completedCount: number; // 完了タスク数
+  totalCount: number;     // タスク総数
+  size?: number;          // サイズ（高さ） デフォルト160
 }
 
-function SimplePieChart({ completedCount, totalCount, size = 160 }: SimplePieChartProps) {
-  const radius = size / 2 - 10; // 半径（余白10px分引く）
-  const circumference = 2 * Math.PI * radius;
+// 進捗バーを描画するコンポーネント
+function SimpleBarChart({ completedCount, totalCount, size = 160 }: SimpleBarChartProps) {
+  // 完了率を計算
   const percent = totalCount > 0 ? completedCount / totalCount : 0;
-  const completedLength = circumference * percent;
+
+  // SVGの幅と高さの設定
+  const svgWidth = 550;
+  const svgHeight = size;
+
+  // バーの高さ
+  const barHeight = 20;
+
+  // バーの幅はsizeに比例させて計算
+  const barWidth = size * 3.2;
+
+  // バーのX座標（中央寄せ）
+  const barX = (svgWidth - barWidth) / 2;
+
+  // バーのY座標（縦中央）
+  const barY = svgHeight / 2 - barHeight / 2;
+
+  // 完了部分の幅
+  const completedWidth = barWidth * percent;
+
+  let imageSrc = "";
+
+  if (percent >= 1) {
+    imageSrc = "https://d1hg7ge8vuqxbl.cloudfront.net/dog.png";
+  } else if (percent >= 0.61) {
+    imageSrc = "/aws.png";
+  } else if (percent >= 0.31) {
+    imageSrc = "/aws_medium.png";
+  } else {
+    imageSrc = "/aws_low.png";
+  }
+
 
   return (
-    <div style={{ width: size * 3.6, height: size + 140, textAlign: 'center' }}>
-      <img src ="public/aws.png"/>
-        {/* src={A}
-        alt="Lambdaロゴ"
-        style={{
-          width: '130px',          // 大きめの幅を指定
-          height: 'auto',          // 高さは自動調整
-          display: 'block',        // ブロック要素にして
-          margin: '0 auto 0px',   // 上下中央寄せ（下に余白20px）
-          objectFit: 'contain',
-        }}
-      /> */}
-
-      <svg width={size * 3.6} height={size + 140}>
-        {/* 背景の未完了グレーバー */}
-        <rect
-          x={(size * 0.05) * 3.6}
-          y={size / 2 - 5} // 下げすぎないように調整
-          width={(size * 0.9) * 3.6}
-          height={20}
-          rx={10}
-          fill="#e5e7eb"
+    <div style={{ width: svgWidth, margin: "0 auto", textAlign: "center" }}>
+      {/* 画像表示部分 */}
+      <div style={{ marginBottom: 20 }}>
+        <img
+          src={imageSrc}
+          alt="AWSロゴ"
+          style={{ maxWidth: "120px", height: "auto" ,marginLeft: "220px"}}
         />
-        <rect
-          x={(size * 0.05) * 3.6}
-          y={size / 2 - 5}
-          width={((size * 0.9) * 3.6) * (completedCount / totalCount)}
-          height={20}
-          rx={10}
-          fill="#34d399"
-        />
+      </div>
 
-        {/* 中央のパーセント表示 */}
+      {/* 進捗バーのSVG描画 */}
+      <svg width={svgWidth} height={svgHeight}>
+        {/* 背景バー（未完了部分） */}
+        <rect
+          x={barX}
+          y={barY}
+          width={barWidth}
+          height={barHeight}
+          rx={barHeight / 2}  // 横方向の角丸：高さの半分
+          ry={barHeight / 2}  // 縦方向の角丸も追加
+          // rx={10}          // 角丸
+          fill="#e5e7eb"    // 薄いグレー
+        />
+        {/* 完了バー */}
+        <rect
+          x={barX}
+          y={barY}
+          width={completedWidth}
+          height={barHeight}
+          rx={10}
+          fill="#34d399"    // 緑色
+        />
+        {/* パーセントテキスト */}
         <text
-          x="50%"
-          y={size * 0.35} // px指定で調整
+          x={svgWidth / 2}
+          y={barY + barHeight - 33} // バーの下に表示
           dominantBaseline="middle"
           textAnchor="middle"
-          fontSize={size * 0.2}
+          fontSize={size * 0.18}
           fill="#111"
           fontWeight="bold"
         >
@@ -66,147 +95,158 @@ function SimplePieChart({ completedCount, totalCount, size = 160 }: SimplePieCha
         </text>
       </svg>
     </div>
-
   );
 }
 
+// メインの進捗管理コンポーネント
 export default function ProgressManager() {
+  // ユーザーID状態
   const [userId, setUserId] = useState<string | null>(null);
+
+  // 進捗リスト（配列）
   const [progressList, setProgressList] = useState<Progress[]>([]);
+
+  // タスクリスト（配列）
   const [tasks, setTasks] = useState<Task[]>([]);
+
+  // ローディング状態
   const [loading, setLoading] = useState(true);
+
+  // エラー状態（あればメッセージ）
   const [error, setError] = useState<string | null>(null);
 
+  // 初回マウント時にユーザーID取得＆APIからデータ取得
   useEffect(() => {
     const uid = getUserId();
-    setUserId(uid);
 
-    if (uid) {
-      fetchProgress(uid);
-      fetchTasks();
-    } else {
+    if (!uid) {
       setError("ユーザーIDが見つかりません");
       setLoading(false);
+      return;
     }
+    setUserId(uid);
+
+    // progressとtasksを同時に取得
+    Promise.all([
+      fetch(`${BASE_URL}/progress`)
+        .then((res) => {
+          if (!res.ok) throw new Error("通信エラー(progress)");
+          return res.json();
+        }),
+      fetch(`${BASE_URL}/tasks`)
+        .then((res) => {
+          if (!res.ok) throw new Error("通信エラー(tasks)");
+          return res.json();
+        }),
+    ])
+      .then(([progressData, tasksData]) => {
+        // ユーザーIDに合致する進捗のみセット
+        setProgressList(progressData.filter((p: Progress) => p.userId === uid));
+        setTasks(tasksData);
+      })
+      .catch((e: Error) => setError(e.message))
+      .finally(() => setLoading(false));
   }, []);
 
-  const fetchProgress = async (uid: string) => {
+  // タスクの完了状態を切り替える関数
+  const toggleCompleted = async (progressId: string, currentCompleted: boolean) => {
     try {
-      const res = await fetch(`${BASE_URL}/progress`);
-      if (!res.ok) throw new Error("通信エラー(progress)");
-      const data: Progress[] = await res.json();
-
-      const filtered = data.filter((p) => p.userId === uid);
-      setProgressList(filtered);
-    } catch (e: any) {
-      setError(e.message);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const fetchTasks = async () => {
-    try {
-      const res = await fetch(`${BASE_URL}/tasks`);
-      if (!res.ok) throw new Error("通信エラー(tasks)");
-      const data = await res.json();
-      setTasks(data);
-    } catch (e: any) {
-      setError(e.message);
-    }
-  };
-
-  // 以下を参考にしよう　128まで
-  const toggleCompleted = async (
-    progressId: string,
-    currentCompleted: boolean
-  ) => {
-    try {
-      const response = await fetch(`${BASE_URL}/progress/update`, {
+      const res = await fetch(`${BASE_URL}/progress/update`, {
         method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          progressId,
-          completed: !currentCompleted,
-        }),
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ progressId, completed: !currentCompleted }),
       });
+      if (!res.ok) throw new Error("更新に失敗しました");
 
-      if (!response.ok) throw new Error("更新に失敗しました");
-
+      // 更新後、最新の進捗データを再取得
       if (userId) {
-        fetchProgress(userId);
+        const resProgress = await fetch(`${BASE_URL}/progress`);
+        const data: Progress[] = await resProgress.json();
+        setProgressList(data.filter((p) => p.userId === userId));
       }
     } catch (e: any) {
-      alert("エラー: " + e.message);
+      alert(`エラー: ${e.message}`);
     }
   };
 
-  const completedCount = progressList.filter((p) => p.completed).length;
-  const totalCount = progressList.length;
-
+  // ローディング時の表示
   if (loading)
     return <div className="text-center mt-10">読み込み中...</div>;
+
+  // エラー表示
   if (error)
-    return (
-      <div className="text-center mt-10 text-red-500">エラー: {error}</div>
-    );
+    return <div className="text-center mt-10 text-red-500">エラー: {error}</div>;
+
+  // 完了したタスク数をカウント
+  const completedCount = progressList.filter((p) => p.completed).length;
+
+  // タスク総数
+  const totalCount = progressList.length;
 
   return (
     <div
-      className="flex flex-col p-4 max-w-2xl mx-auto font-sans"
-      style={{ height: "calc(100vh - 120px)" }} // フッター(60px) + 任意余白60pxを考慮
+      className="max-w-2xl mx-auto p-4 font-sans"
+      style={{ height: "calc(100vh - 120px)" }}
     >
       {/* タイトル */}
       <h2 className="text-2xl font-bold text-center mb-6 text-gray-800">
         📊 進捗ダッシュボード
       </h2>
 
-      {/* グラフ部分（固定高さ） */}
+      {/* 進捗バー表示 */}
       <div
         className="bg-white shadow-md rounded-xl p-6 mb-6 flex justify-center"
         style={{ flexShrink: 0, height: 250 }}
       >
-        <SimplePieChart completedCount={completedCount} totalCount={totalCount} />
+        <SimpleBarChart completedCount={completedCount} totalCount={totalCount} />
       </div>
 
-      {/* タスクリスト部分（スクロール可能） */}
-      <div className="flex-1 overflow-y-auto bg-white shadow-md rounded-xl p-4 min-h-0">
-        <h3 className="text-lg font-semibold mb-4 text-gray-800">
-          ✅ タスクリスト
-        </h3>
-        <ul className="space-y-3 pr-2">
-          {progressList.map((p) => {
-            const task = tasks.find((t) => t.taskId === p.taskId);
-            return (
-              <li
-                key={p.progressId}
-                className={`flex items-center justify-between p-3 rounded-lg transition-all duration-200 ${
-                  p.completed
-                    ? "bg-gray-200 text-gray-500 line-through"
-                    : "bg-blue-50 text-gray-800"
-                }`}
-              >
-                <span className="text-sm">
-                  <strong>{task ? task.taskName : p.taskId}</strong>
-                </span>
-                <button
-                  className={`px-3 py-1 text-xs rounded-md transition-colors ${
-                    p.completed
-                      ? "bg-gray-400 hover:bg-gray-500 text-white"
-                      : "bg-blue-500 hover:bg-blue-600 text-white"
-                  }`}
-                  onClick={() => toggleCompleted(p.progressId, p.completed)}
-                >
-                  {p.completed ? "未完了に戻す" : "完了にする"}
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      </div>
+
+{/* タスク一覧 */}
+<div
+  className="bg-white shadow-md rounded-xl p-4"
+  style={{ height: "380px", overflowY: "auto" }}
+>
+  <h3
+    className="text-lg font-semibold mb-0 text-gray-800 bg-white"
+    style={{ paddingTop: '1rem', paddingBottom: '1rem' }}
+  >
+    ✅ タスクリスト
+  </h3>
+
+
+  <ul className="space-y-3 pr-2 pb-20">
+    {progressList.map((p) => {
+      const task = tasks.find((t) => t.taskId === p.taskId);
+      return (
+        <li
+          key={p.progressId}
+          className={`flex items-center justify-between p-3 rounded-lg transition-all duration-200 ${
+            p.completed
+              ? "bg-gray-200 text-gray-500 line-through"
+              : "bg-blue-50 text-gray-800"
+          }`}
+        >
+          <span className="text-sm font-medium">
+            {task ? task.taskName : p.progressId}
+          </span>
+          <button
+            className={`px-3 py-1 text-xs rounded-md transition-colors ${
+              p.completed
+                ? "bg-gray-400 hover:bg-gray-500 text-white"
+                : "bg-blue-500 hover:bg-blue-600 text-white"
+            }`}
+            onClick={() => toggleCompleted(p.progressId, p.completed)}
+          >
+            {p.completed ? "未完了に戻す" : "完了にする"}
+          </button>
+        </li>
+      );
+    })}
+  </ul>
+</div>
 
     </div>
   );
 }
+
