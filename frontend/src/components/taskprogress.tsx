@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+
 import type { Progress } from "../types/progress"; // 進捗情報の型定義
 import type { Task } from "../types/task"; // タスク情報の型定義
 import { BASE_URL } from "../types/url"; // APIのベースURL
@@ -190,7 +191,7 @@ export default function ProgressManager() {
     >
       {/* タイトル */}
       <h2 className="text-2xl font-bold text-center mb-6 text-gray-800">
-        📊 進捗ダッシュボード
+        📈 進捗
       </h2>
 
       {/* 進捗バー表示 */}
@@ -249,4 +250,5 @@ export default function ProgressManager() {
     </div>
   );
 }
+
 
