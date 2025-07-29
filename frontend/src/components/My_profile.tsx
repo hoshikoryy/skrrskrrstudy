@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react';
 import { getUserId } from '../hooks/userId';
-
-
+import { BASE_URL } from "../types/url";
 
 const My_profile = () => {
   const initialProfile = {
@@ -25,17 +24,13 @@ const My_profile = () => {
     setUserId(uid);
 
     if (uid) {
-      fetch(`http://localhost:3000/getUserData?userId=${uid}`)
+      fetch(`${BASE_URL}/getUserData?userId=${uid}`)
         .then(res => res.json())
         .then(data => {
           setProfile(data);
           setTempProfile(data);
           setLoading(false);
         })
-        .catch(err => {
-          setError("プロフィール取得に失敗しました");
-          setLoading(false);
-        });
     } else {
       setError("ユーザーIDが見つかりません");
       setLoading(false);
@@ -51,7 +46,7 @@ const My_profile = () => {
     setIsEditing(false);
 
     try {
-      const response = await fetch('http://localhost:3000/updateProfile', {
+      const response = await fetch(`${BASE_URL}/updateProfile`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -87,88 +82,87 @@ const My_profile = () => {
   if (error) return <div className="text-red-500">{error}</div>;
 
   return (
-    <div className="max-w-xl mx-auto mt-10 bg-white shadow-xl rounded-2xl border border-gray-200 relative">
-      <div className="absolute top-4 right-4">
-        {!isEditing && (
-          <button
-            onClick={() => setIsEditing(true)}
-            className="text-sm text-blue-600 hover:underline"
-          >
-            ✏️ 編集
-          </button>
-        )}
-      </div>
-
-      {isEditing && (
-        <div className="absolute top-4 left-4">
-          <button
-            onClick={handleCancel}
-            className="text-sm text-blue-600 hover:underline"
-          >
-            ← 戻る
-          </button>
-        </div>
-      )}
-
-      <div className="px-6 py-8">
-        <h2 className="text-2xl font-semibold text-blue-700 mb-6 text-center">👤 プロフィール</h2>
-
-
-        {/* ここで画像を表示 */}
-      {!isEditing && profile.imageURL && (
-        <div className="flex justify-center mb-6">
-          <img
-            src={profile.imageURL}
-            alt="プロフィール画像"
-            className="w-35 h-35 rounded-full object-cover border-4 border-blue-400"
-          />
-        </div>
-      )}
-
-        <div className="space-y-5 text-sm text-gray-700">
-          <ProfileField
-            label="名前"
-            value={isEditing ? tempProfile.userName : profile.userName}
-            editable={isEditing}
-            onChange={(val) => handleChange('userName', val)}
-          />
-          <ProfileField
-            label="部署"
-            value={isEditing ? tempProfile.department : profile.department}
-            editable={isEditing}
-            onChange={(val) => handleChange('department', val)}
-          />
-          <ProfileField
-            label="専門領域"
-            value={isEditing ? tempProfile.expert : profile.expert}
-            editable={isEditing}
-            onChange={(val) => handleChange('expert', val)}
-          />
-          <ProfileField
-            label="挑戦中の資格"
-            value={isEditing ? tempProfile.licenseName : profile.licenseName}
-            editable={false}
-            onChange={(val) => handleChange('licenseName', val)}
-          />
-          <ProfileField
-            label="一言"
-            value={isEditing ? tempProfile.content : profile.content}
-            editable={isEditing}
-            onChange={(val) => handleChange('content', val)}
-          />
-          
+    <div className="h-screen overflow-y-auto bg-gray-50 px-4 py-8">
+      <div className="max-w-xl mx-auto bg-white shadow-xl rounded-2xl border border-gray-200 relative pb-[120px]">
+        <div className="absolute top-4 right-4">
+          {!isEditing && (
+            <button
+              onClick={() => setIsEditing(true)}
+              className="text-sm text-blue-600 hover:underline"
+            >
+              ✏️ 編集
+            </button>
+          )}
         </div>
 
         {isEditing && (
-          <div className="mt-8 text-center">
+          <div className="absolute top-4 left-4">
             <button
-              onClick={handleSave}
-              className="bg-blue-600 text-white px-6 py-2 rounded-full hover:bg-blue-700 transition"
+              onClick={handleCancel}
+              className="text-sm text-blue-600 hover:underline"
             >
-              ✅ 保存
+              ← 戻る
             </button>
           </div>
         )}
+
+        <div className="px-6 py-8">
+          <h2 className="text-2xl font-semibold text-blue-700 mb-6 text-center">👤 プロフィール</h2>
+
+          {!isEditing && profile.imageURL && (
+            <div className="flex justify-center mb-6">
+              <img
+                src={profile.imageURL}
+                alt="プロフィール画像"
+                className="w-35 h-35 rounded-full object-cover border-4 border-blue-400"
+              />
+            </div>
+          )}
+
+          <div className="space-y-5 text-sm text-gray-700">
+            <ProfileField
+              label="名前"
+              value={isEditing ? tempProfile.userName : profile.userName}
+              editable={isEditing}
+              onChange={(val) => handleChange('userName', val)}
+            />
+            <ProfileField
+              label="部署"
+              value={isEditing ? tempProfile.department : profile.department}
+              editable={isEditing}
+              onChange={(val) => handleChange('department', val)}
+            />
+            <ProfileField
+              label="専門領域"
+              value={isEditing ? tempProfile.expert : profile.expert}
+              editable={isEditing}
+              onChange={(val) => handleChange('expert', val)}
+            />
+            <ProfileField
+              label="挑戦中の資格"
+              value={isEditing ? tempProfile.licenseName : profile.licenseName}
+              editable={false}
+              onChange={(val) => handleChange('licenseName', val)}
+            />
+            <ProfileField
+              label="一言"
+              value={isEditing ? tempProfile.content : profile.content}
+              editable={isEditing}
+              onChange={(val) => handleChange('content', val)}
+            />
+          </div>
+
+          {isEditing && (
+            <div className="mt-8 text-center">
+              <button
+                onClick={handleSave}
+                className="bg-blue-600 text-white px-6 py-2 rounded-full hover:bg-blue-700 transition"
+              >
+                ✅ 保存
+              </button>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

@@ -121,6 +121,13 @@ export default function RegisterAndTaskList() {
 
       {/* 登録ボタンと結果メッセージ（フッターに埋もれないよう余白確保） */}
       <div className="text-center pb-[120px]">
+        <div className="flex justify-center gap-4 flex-wrap mb-4">
+        <button
+          onClick={() => window.history.back()}
+          className="px-6 py-2 text-white text-lg font-semibold bg-blue-600 hover:bg-blue-700 rounded-lg shadow disabled:opacity-50 transition-all"
+        >
+          キャンセル
+        </button>
         <button
           onClick={handleRegister}
           disabled={loading}
@@ -128,6 +135,7 @@ export default function RegisterAndTaskList() {
         >
           {loading ? "登録中..." : "📥 タスクを登録する"}
         </button>
+        </div>
 
         {resultMessage && (
           <p className="mt-4 text-sm text-gray-800">{resultMessage}</p>

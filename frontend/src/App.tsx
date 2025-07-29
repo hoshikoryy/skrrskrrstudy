@@ -14,6 +14,7 @@ import Profile from './components/IDcheck.tsx';
 import Community from './components/Community_List.tsx';
 import My_profile from './components/My_profile.tsx';
 import Others_profile from './components/Others_profile.tsx';
+import Title from './components/start.tsx';
 
 // ナビゲーション（上部）項目
 const navItems = [
@@ -93,7 +94,8 @@ function AppContent() {
       {/* メインコンテンツ */}
       <main className="pt-[50px] pb-[42px] h-[calc(100vh-50px-42px)] px-4 overflow-hidden">
         <Routes>
-          <Route path="/" element={<Login />} />
+          <Route path="/" element={<Title />} />
+          <Route path="/login" element={<Login />} />
           <Route path="/License_choice" element={<LicenseChoice />} />
           <Route path="/about" element={<TaskList />} />
           <Route path="/task" element={<TaskProgress />} />

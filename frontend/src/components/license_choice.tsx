@@ -33,7 +33,6 @@ const LicenseChoice: React.FC = () => {
   }, []);
 
   const handleSelect = (license: License) => {
-    alert(`${license.licenseName} を選択しました`);
     saveLicenseId(license.licenseId);
     navigate('/about');
   };
