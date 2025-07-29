@@ -45,7 +45,7 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-tr from-indigo-100 via-purple-100 to-pink-200 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 transition-all duration-500">
+    <div className="min-h-screen flex items-center justify-center bg-white dark:bg-black transition-all duration-500">
       <div className="bg-white dark:bg-gray-900 p-8 rounded-3xl shadow-2xl w-full max-w-sm">
         <h1 className="text-3xl font-bold text-center text-gray-800 dark:text-white mb-8">
           🌟 ログイン
