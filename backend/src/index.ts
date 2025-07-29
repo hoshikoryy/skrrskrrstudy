@@ -23,6 +23,7 @@ import { serve } from "@hono/node-server";
 import { Youch } from "youch";
 import { consola } from "consola";
 import { uploadTalks } from "./services/uploadTalks";
+import { AllUserTasks } from "./services/allusertasks";
 
 consola.wrapConsole();
 
@@ -219,6 +220,22 @@ app.get("/uploadTalks", async (c) => {
   console.log(content)
   const result = await uploadTalks({licenseId, userId, content });
   return c.json(result);
+});
+
+app.get("/usertasks", async (c) =>{
+  const userId = c.req.query("userId");
+
+  if (!userId) {
+    return c.json({ error: "userId is required" }, 400);
+  }
+
+  try {
+    const result = await AllUserTasks(userId);
+    return c.json(result);
+  } catch (error) {
+    console.error(error);
+    return c.json({ error: "Failed to fetch user or license data" }, 500);
+  }
 });
 
 
