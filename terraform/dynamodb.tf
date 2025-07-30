@@ -63,3 +63,14 @@ resource "aws_dynamodb_table" "talk_table" {
     type = "S"
   }
 }
+
+resource "aws_dynamodb_table" "image_table" {
+  name         = "image_table"
+  billing_mode = "PAY_PER_REQUEST"
+  hash_key     = "imageId"
+
+  attribute {
+    name = "imageId"
+    type = "S"
+  }
+}
