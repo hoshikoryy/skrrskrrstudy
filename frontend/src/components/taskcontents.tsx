@@ -44,6 +44,16 @@ export default function RegisterAndTaskList() {
     }
 
     try {
+      const insertPResponse = await fetch(
+        `${BASE_URL}/insert_P?lisenceId=${licenseId}&userId=${userId}`
+      );
+      if (!insertPResponse.ok) {
+        setResultMessage("⚠️ insert_P 呼び出しに失敗しました");
+        setLoading(false);
+        return;
+      }
+
+
       const response = await fetch(`${BASE_URL}/studying`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -54,16 +64,6 @@ export default function RegisterAndTaskList() {
 
       if (!response.ok || !result.success) {
         setResultMessage(`⚠️ 登録失敗: ${result.message || "不明なエラー"}`);
-        setLoading(false);
-        return;
-      }
-
-      const insertPResponse = await fetch(
-        `${BASE_URL}/insert_P?lisenceId=${licenseId}&userId=${userId}`
-      );
-
-      if (!insertPResponse.ok) {
-        setResultMessage("⚠️ insert_P 呼び出しに失敗しました");
         setLoading(false);
         return;
       }
