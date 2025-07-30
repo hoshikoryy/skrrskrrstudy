@@ -5,6 +5,7 @@ import { v4 as uuidv4 } from 'uuid'; // 新しいタスクIDを生成するた�
 import { Progress } from "../models/progress";     // Task型の定義パスに合わせてください
 import { getTemplateTasks } from "./makeTemplateTask"
 import { docClient } from "../url";
+import { getAllStudying, getAllStudying } from "./dynamoDBService";
 
 
 // DynamoDBのテーブル名
@@ -26,13 +27,23 @@ export const insertProgress = async (event: { licenseId?: string; userId?: strin
   }
 
   try {
+    const allStudying = await getAllStudying();
+        
+    for (const row of allStudying) {
+      if (row["userId"] === userId && row["licenseId"] === licenseId) {
+        return {
+          statusCode: 500,
+          body: JSON.stringify({ message: "既に資格を登録済みです。"}),
+        };
+      }
+    }
     // テンプレートタスクを取得
     const templateTasks = await getTemplateTasks(licenseId);
 
     if (templateTasks.length === 0) {
       console.log(`licenseId: ${licenseId || '全て'} に対応するテンプレートタスクは見つかりませんでした。`);
       return {
-        statusCode: 200,
+        statusCode: 500,
         body: JSON.stringify({ message: "追加するテンプレートタスクが見つかりませんでした。", addedCount: 0 }),
       };
     }
