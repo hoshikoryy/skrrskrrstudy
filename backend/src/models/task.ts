@@ -5,4 +5,5 @@ export interface Task {
   taskName: string;
   contents: string;
   template: boolean;
+  taskOrder: number;
 }
