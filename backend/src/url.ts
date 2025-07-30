@@ -5,7 +5,7 @@ const isLocal = process.env.NODE_ENV === "development" || process.env.NODE_ENV =
 
 const endpoint = isLocal
   ? "http://localhost:8000"
-  : "https://dynamodb.ap-northeast-1.amazonaws.com";
+  : "https://api.skrrkskrrstudy.com";
 
 const client = new DynamoDBClient({
   region: "ap-northeast-1",

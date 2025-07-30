@@ -17,17 +17,17 @@ import Others_profile from './components/Others_profile.tsx';
 import Title from './components/start.tsx';
 
 // ナビゲーション（上部）項目
-const navItems = [
-  { path: '/', label: 'ログイン' },
-  { path: '/License_choice', label: '資格選択' },
-  { path: '/about', label: 'タスクリスト' },
-  { path: '/task', label: 'タスク進捗' },
-  { path: '/Community_List', label: 'コミュニティ' },
-  { path: '/My_profile', label: 'マイプロフィール' },
-  { path: '/IDcheck', label: 'ユーザID' },
-  { path: '/Others_profile', label: '他の人のプロフィール' },
-  { path: '/chat', label: 'チャット' },
-];
+// const navItems = [
+//   { path: '/', label: 'ログイン' },
+//   { path: '/License_choice', label: '資格選択' },
+//   { path: '/about', label: 'タスクリスト' },
+//   { path: '/task', label: 'タスク進捗' },
+//   { path: '/Community_List', label: 'コミュニティ' },
+//   { path: '/My_profile', label: 'マイプロフィール' },
+//   { path: '/IDcheck', label: 'ユーザID' },
+//   { path: '/Others_profile', label: '他の人のプロフィール' },
+//   { path: '/chat', label: 'チャット' },
+// ];
 
 // フッター（下部）項目
 const footerItems = [
