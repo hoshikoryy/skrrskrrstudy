@@ -3,8 +3,9 @@ resource "aws_apigatewayv2_api" "user_api" {
   name          = "training-user-api"
   protocol_type = "HTTP"
   cors_configuration {
-    allow_origins = [local.frontend_url]
-    allow_methods = ["GET", "POST", "PUT", "DELETE"]
+    # allow_origins = [local.frontend_url]
+    allow_origins = ["https://skrrskrrstudy.com", "https://www.skrrskrrstudy.com"]
+    allow_methods = ["GET", "POST", "PUT", "DELETE", "OPTIONS"]
     allow_headers = ["Content-Type", "Authorization"]
     max_age       = 300
   }
@@ -51,3 +52,41 @@ resource "aws_apigatewayv2_route" "user_api_route_delete" {
   route_key = "DELETE /{proxy+}"
   target    = "integrations/${aws_apigatewayv2_integration.user_api_integration.id}"
 }
+
+
+# 以下Domainの設定(星)
+resource "aws_apigatewayv2_domain_name" "custom_domain" {
+  domain_name = "api.skrrskrrstudy.com"
+
+  domain_name_configuration {
+    certificate_arn = "arn:aws:acm:ap-northeast-1:852402531437:certificate/3e603a7e-3708-4235-8f73-424584cbb1c4"
+    endpoint_type   = "REGIONAL"
+    security_policy = "TLS_1_2"
+  }
+}
+
+# resource "aws_apigatewayv2_api_mapping" "custom_domain_mapping" {
+#   api_id      = aws_apigatewayv2_api.user_api.id
+#   domain_name = aws_apigatewayv2_domain_name.custom_domain.id
+#   stage       = aws_apigatewayv2_stage.user_api_stage.id
+# }
+
+resource "aws_apigatewayv2_api_mapping" "custom_domain_mapping" {
+  api_id      = aws_apigatewayv2_api.user_api.id
+  domain_name = aws_apigatewayv2_domain_name.custom_domain.domain_name
+  stage       = aws_apigatewayv2_stage.user_api_stage.name
+}
+
+
+resource "aws_route53_record" "custom_domain_record" {
+  zone_id = data.aws_route53_zone.primary.zone_id  # ←ここをresourceからdataに修正する
+  name    = "api.skrrskrrstudy.com"
+  type    = "A"
+
+  alias {
+    name                   = aws_apigatewayv2_domain_name.custom_domain.domain_name_configuration[0].target_domain_name
+    zone_id                = aws_apigatewayv2_domain_name.custom_domain.domain_name_configuration[0].hosted_zone_id
+    evaluate_target_health = true
+  }
+}
+

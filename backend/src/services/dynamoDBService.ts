@@ -31,6 +31,7 @@ export async function getAllUsers(): Promise<User[]> {
     return (response.Items as User[]) || [];
   } catch (error) {
     // 内部エラー（cause）を含めて新しいエラーをスロー
+    console.log("Error fetching users from DynamoDB:", error);
     throw new Error("Failed to fetch users from DynamoDB", { cause: error });
   }
 }
