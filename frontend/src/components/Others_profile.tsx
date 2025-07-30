@@ -22,12 +22,6 @@ const Others_profile = () => {
   const myUserId = getUserId(); // ← ログインユーザーのID
 
   useEffect(() => {
-    // 自分自身のIDだったら /myProfile にリダイレクト
-    if (userIdFromURL && userIdFromURL === myUserId) {
-      navigate('/My_profile');
-      return;
-    }
-
     if (!userIdFromURL) return;
 
     fetch(`${BASE_URL}/getUserData?userId=${userIdFromURL}`)
