@@ -1,3 +1,4 @@
+
 import { useEffect, useState} from "react";
 import { BASE_URL } from "../types/url";
 import { getUserId } from "../hooks/userId";
@@ -10,6 +11,7 @@ interface UserTask {
   contents: string;
   licenseName: string;
   completed: boolean;
+
 }
 
 function SimpleBarChart({
@@ -22,28 +24,80 @@ function SimpleBarChart({
   const percent = totalCount > 0 ? completedCount / totalCount : 0;
   const completedPercent = percent * 100;
 
-  let imageSrc = "";
-  if (percent >= 1) imageSrc = "https://d1hg7ge8vuqxbl.cloudfront.net/dog.png";
-  else if (percent >= 0.61) imageSrc = "/aws.png";
-  else if (percent >= 0.31) imageSrc = "/aws_medium.png";
-  else imageSrc = "/aws_low.png";
+
+
+function ExampleImage({ percent }: { percent: number }) {
+  const [imageSrc, setImageSrc] = useState<string>("");
+
+  useEffect(() => {
+    if (percent >= 1) {
+      fetch(`${BASE_URL}/randImage`)
+        .then((res) => res.json())
+        .then((data) => {
+          // imageIdを使って画像のURLを生成
+          setImageSrc(`https://d1hg7ge8vuqxbl.cloudfront.net/${data.fileName}`);
+        })
+        .catch(() => {
+          setImageSrc("/aws.png"); // エラー時の代替画像
+        });
+    } else if (percent >= 0.61) {
+      setImageSrc(`https://d1hg7ge8vuqxbl.cloudfront.net/egg61.png`);
+    } else if (percent >= 0.31) {
+      setImageSrc(`https://d1hg7ge8vuqxbl.cloudfront.net/egg31.png`);
+    } else {
+      setImageSrc(`https://d1hg7ge8vuqxbl.cloudfront.net/egg0.png`);
+    }
+  }, [percent]);
+
+  if (!imageSrc) return <p>画像読み込み中...</p>;
+
+  return <img src={imageSrc} alt="進捗イメージ" style={{ maxWidth: 120 }} />;
+}
+
 
   return (
-    <div className="text-center w-full">
-      <img
-        src={imageSrc}
-        alt="進捗画像"
-        className="mx-auto mb-2 max-w-[120px] h-auto"
-      />
-      <div className="relative w-full bg-gray-200 rounded-full h-5 overflow-hidden">
-        <div
-          className="absolute top-0 left-0 h-full bg-green-400 transition-all duration-500"
-          style={{ width: `${completedPercent}%` }}
-        />
-        <span className="absolute inset-0 flex justify-center items-center font-bold text-sm text-gray-900">
-          {`${Math.round(percent * 100)}%`}
-        </span>
+    <div style={{ width: 400, margin: "0 auto", textAlign: "center" }}>
+      {/* 画像表示部分を ExampleImage コンポーネントに置き換え */}
+      <div style={{ marginBottom: 20 }}>
+        <ExampleImage percent={percent} />
       </div>
+
+
+      {/* 進捗バーのSVG描画 */}
+      <svg width={svgWidth} height={svgHeight}>
+        {/* 背景バー（未完了部分） */}
+        <rect
+          x={barX}
+          y={barY}
+          width={barWidth}
+          height={barHeight}
+          rx={barHeight / 2}  // 横方向の角丸：高さの半分
+          ry={barHeight / 2}  // 縦方向の角丸も追加
+          // rx={10}          // 角丸
+          fill="#e5e7eb"    // 薄いグレー
+        />
+        {/* 完了バー */}
+        <rect
+          x={barX}
+          y={barY}
+          width={completedWidth}
+          height={barHeight}
+          rx={10}
+          fill="#34d399"    // 緑色
+        />
+        {/* パーセントテキスト */}
+        <text
+          x={svgWidth / 2}
+          y={barY + barHeight - 33} // バーの下に表示
+          dominantBaseline="middle"
+          textAnchor="middle"
+          fontSize={size * 0.18}
+          fill="#111"
+          fontWeight="bold"
+        >
+          {totalCount > 0 ? `${Math.round(percent * 100)}%` : "0%"}
+        </text>
+      </svg>
     </div>
   );
 }
@@ -64,6 +118,8 @@ export default function ProgressManager() {
     }
     setUserId(uid);
 
+
+    
     fetch(`${BASE_URL}/usertasks?userId=${uid}`)
       .then((res) => {
         if (!res.ok) throw new Error("タスク取得に失敗しました");
