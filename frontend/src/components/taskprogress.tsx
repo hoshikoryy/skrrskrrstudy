@@ -142,6 +142,7 @@ export default function ProgressManager() {
     }
     setUserId(uid);
 
+    
     // progressとtasksを同時に取得
     Promise.all([
       fetch(`${BASE_URL}/progress`)
