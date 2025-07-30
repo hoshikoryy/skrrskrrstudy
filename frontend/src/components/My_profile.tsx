@@ -89,23 +89,24 @@ const My_profile = () => {
       <div className="max-w-xl mx-auto bg-white shadow-xl rounded-2xl border border-gray-200 relative pb-[120px]">
 
         {/* カード内：ページ戻るボタン */}
-        <div className="absolute top-4 left-4">
-          <button
+        {!isEditing && (
+          <div className="absolute top-4 left-4">
+            <button
             onClick={() => navigate(-1)}
-            className="text-sm text-blue-600 hover:underline"
-          >
-            ← 戻る
-          </button>
-        </div>
+            className="text-sm text-blue-600 hover:underline">
+              ← 戻る
+            </button>
+          </div>
+        )}
 
         {/* 編集キャンセルボタン */}
         {isEditing && (
-          <div className="absolute top-4 left-36">
+          <div className="absolute top-4 left-4">
             <button
               onClick={handleCancel}
               className="text-sm text-blue-600 hover:underline"
             >
-              ← 編集をキャンセル
+              ← キャンセル
             </button>
           </div>
         )}
