@@ -4,5 +4,8 @@ export const images = [
   {
     imageId: uuidv4(),
     fileName: "dog.png",
+  }, {
+    imageId: uuidv4(),
+    fileName: "cat.png",
   }, 
 ]
