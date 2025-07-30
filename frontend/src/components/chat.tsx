@@ -2,6 +2,7 @@ import { useEffect, useState, useRef } from 'react';
 import { getLicenseId } from '../hooks/LicenseId';
 import { useNavigate } from 'react-router-dom';
 import { BASE_URL } from "../types/url";
+import { getUserId } from '../hooks/userId';
 
 type ChatLog = {
   time: string;
@@ -150,9 +151,13 @@ export default function PageWithHeaderFooterInput() {
 
 
   const atherprofile = (userId: string) => {
-
+   const currentUserId = getUserId();
    console.log("画像がクリックされたユーザーID:", userId);
-   navigate(`/Others_profile?userId=${userId}`);
+   if (userId === currentUserId) {
+    navigate('/My_profile'); // 自分ならマイプロフィールへ
+  } else {
+    navigate(`/Others_profile?userId=${userId}`); // 他人なら他人プロフィールへ
+  }
   };
 
   return (

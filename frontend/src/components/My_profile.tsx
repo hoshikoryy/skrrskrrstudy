@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { getUserId } from '../hooks/userId';
 import { BASE_URL } from "../types/url";
 
@@ -19,6 +20,8 @@ const My_profile = () => {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
+  const navigate = useNavigate();
+
   useEffect(() => {
     const uid = getUserId();
     setUserId(uid);
@@ -30,7 +33,7 @@ const My_profile = () => {
           setProfile(data);
           setTempProfile(data);
           setLoading(false);
-        })
+        });
     } else {
       setError("ユーザーIDが見つかりません");
       setLoading(false);
@@ -82,8 +85,32 @@ const My_profile = () => {
   if (error) return <div className="text-red-500">{error}</div>;
 
   return (
-    <div className="h-screen overflow-y-auto bg-gray-50 px-4 py-8">
+    <div className="h-screen overflow-y-auto bg-gray-50 px-4 py-8 relative">
       <div className="max-w-xl mx-auto bg-white shadow-xl rounded-2xl border border-gray-200 relative pb-[120px]">
+
+        {/* カード内：ページ戻るボタン */}
+        <div className="absolute top-4 left-4">
+          <button
+            onClick={() => navigate(-1)}
+            className="text-sm text-blue-600 hover:underline"
+          >
+            ← 戻る
+          </button>
+        </div>
+
+        {/* 編集キャンセルボタン */}
+        {isEditing && (
+          <div className="absolute top-4 left-36">
+            <button
+              onClick={handleCancel}
+              className="text-sm text-blue-600 hover:underline"
+            >
+              ← 編集をキャンセル
+            </button>
+          </div>
+        )}
+
+        {/* 編集ボタン */}
         <div className="absolute top-4 right-4">
           {!isEditing && (
             <button
@@ -94,17 +121,6 @@ const My_profile = () => {
             </button>
           )}
         </div>
-
-        {isEditing && (
-          <div className="absolute top-4 left-4">
-            <button
-              onClick={handleCancel}
-              className="text-sm text-blue-600 hover:underline"
-            >
-              ← 戻る
-            </button>
-          </div>
-        )}
 
         <div className="px-6 py-8">
           <h2 className="text-2xl font-semibold text-blue-700 mb-6 text-center">👤 プロフィール</h2>
