@@ -17,17 +17,17 @@ import Others_profile from './components/Others_profile.tsx';
 import Title from './components/start.tsx';
 
 // ナビゲーション（上部）項目
-const navItems = [
-  { path: '/', label: 'ログイン' },
-  { path: '/License_choice', label: '資格選択' },
-  { path: '/about', label: 'タスクリスト' },
-  { path: '/task', label: 'タスク進捗' },
-  { path: '/Community_List', label: 'コミュニティ' },
-  { path: '/My_profile', label: 'マイプロフィール' },
-  { path: '/IDcheck', label: 'ユーザID' },
-  { path: '/Others_profile', label: '他の人のプロフィール' },
-  { path: '/chat', label: 'チャット' },
-];
+// const navItems = [
+//   { path: '/', label: 'ログイン' },
+//   { path: '/License_choice', label: '資格選択' },
+//   { path: '/about', label: 'タスクリスト' },
+//   { path: '/task', label: 'タスク進捗' },
+//   { path: '/Community_List', label: 'コミュニティ' },
+//   { path: '/My_profile', label: 'マイプロフィール' },
+//   { path: '/IDcheck', label: 'ユーザID' },
+//   { path: '/Others_profile', label: '他の人のプロフィール' },
+//   { path: '/chat', label: 'チャット' },
+// ];
 
 // フッター（下部）項目
 const footerItems = [
@@ -73,7 +73,7 @@ function AppContent() {
     <div className="fixed inset-0 overflow-hidden bg-gradient-to-br from-blue-50 to-white font-sans text-gray-800">
       {/* ヘッダー */}
 
-      <nav className="fixed top-0 left-0 w-full bg-white shadow-md py-4 px-6 z-50">
+      {/* <nav className="fixed top-0 left-0 w-full bg-white shadow-md py-4 px-6 z-50">
 
         <ul className="flex justify-center space-x-6 text-sm font-medium">
           {navItems.map(({ path, label }) => (
@@ -92,7 +92,7 @@ function AppContent() {
           ))}
         </ul>
 
-      </nav>
+      </nav> */}
 
 
       {/* メインコンテンツ */}
