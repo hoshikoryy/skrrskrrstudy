@@ -5,6 +5,7 @@ import type { Task } from "../types/task"; // タスク情報の型定義
 import { BASE_URL } from "../types/url"; // APIのベースURL
 import { getUserId } from "../hooks/userId"; // ユーザーID取得フック
 
+
 // プロパティの型定義
 interface SimpleBarChartProps {
   completedCount: number; // 完了タスク数
@@ -36,29 +37,43 @@ function SimpleBarChart({ completedCount, totalCount, size = 160 }: SimpleBarCha
   // 完了部分の幅
   const completedWidth = barWidth * percent;
 
-  let imageSrc = "";
 
-  if (percent >= 1) {
-    imageSrc = "https://d1hg7ge8vuqxbl.cloudfront.net/dog.png";
-  } else if (percent >= 0.61) {
-    imageSrc = "/aws.png";
-  } else if (percent >= 0.31) {
-    imageSrc = "/aws_medium.png";
-  } else {
-    imageSrc = "/aws_low.png";
-  }
+function ExampleImage({ percent }: { percent: number }) {
+  const [imageSrc, setImageSrc] = useState<string>("");
+
+  useEffect(() => {
+    if (percent >= 1) {
+      fetch(`${BASE_URL}/randImage`)
+        .then((res) => res.json())
+        .then((data) => {
+          // imageIdを使って画像のURLを生成
+          setImageSrc(`https://d1hg7ge8vuqxbl.cloudfront.net/${data.fileName}`);
+        })
+        .catch(() => {
+          setImageSrc("/aws.png"); // エラー時の代替画像
+        });
+    } else if (percent >= 0.61) {
+      setImageSrc(`https://d1hg7ge8vuqxbl.cloudfront.net/egg61.png`);
+    } else if (percent >= 0.31) {
+      setImageSrc(`https://d1hg7ge8vuqxbl.cloudfront.net/egg31.png`);
+    } else {
+      setImageSrc(`https://d1hg7ge8vuqxbl.cloudfront.net/egg0.png`);
+    }
+  }, [percent]);
+
+  if (!imageSrc) return <p>画像読み込み中...</p>;
+
+  return <img src={imageSrc} alt="進捗イメージ" style={{ maxWidth: 120 }} />;
+}
 
 
   return (
-    <div style={{ width: svgWidth, margin: "0 auto", textAlign: "center" }}>
-      {/* 画像表示部分 */}
+    <div style={{ width: 400, margin: "0 auto", textAlign: "center" }}>
+      {/* 画像表示部分を ExampleImage コンポーネントに置き換え */}
       <div style={{ marginBottom: 20 }}>
-        <img
-          src={imageSrc}
-          alt="AWSロゴ"
-          style={{ maxWidth: "120px", height: "auto" ,marginLeft: "130px"}}
-        />
+        <ExampleImage percent={percent} />
       </div>
+
 
       {/* 進捗バーのSVG描画 */}
       <svg width={svgWidth} height={svgHeight}>
