@@ -43,12 +43,14 @@ export async function AllUserTasks(
       RequestItems: {
         [TASK_TABLE_NAME]: {
           Keys: taskIdList.map((id) => ({ taskId: id })),
-          ProjectionExpression: "taskId, licenseId, taskName, contents",
+          ProjectionExpression: "taskId, licenseId, taskName, contents, taskOrder",
         },
       },
     })
   );
-  const tasks = batchTasks.Responses?.[TASK_TABLE_NAME] ?? [];
+  const _tasks = batchTasks.Responses?.[TASK_TABLE_NAME] ?? [];
+  const tasks = [..._tasks].sort((a, b) => a.taskOrder - b.taskOrder);
+// products は変更されず、sortedProducts にソートされた結果が入る
 
   // 3️⃣ license_tableからlicenseNameを取得しつつ、結果を構築
   const result: UserTaskProgress[] = [];
@@ -60,6 +62,7 @@ export async function AllUserTasks(
         ProjectionExpression: "licenseName",
       })
     );
+    console.log(task.taskOrder)
     const licenseName = licRes.Item?.licenseName || "";
 
     const prog = progresses.find((p) => p.taskId === task.taskId);
