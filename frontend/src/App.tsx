@@ -96,7 +96,7 @@ function AppContent() {
 
 
       {/* メインコンテンツ */}
-      <main className="pt-[50px] pb-[42px] h-[calc(100vh-50px-42px)] px-4 overflow-hidden">
+      <main className="pt-0 pb-[42px] h-[calc(100vh-42px)] px-4 overflow-hidden">
         <Routes>
           <Route path="/" element={<Title />} />
           <Route path="/login" element={<Login />} />
