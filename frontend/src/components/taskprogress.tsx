@@ -18,14 +18,14 @@ function SimpleBarChart({ completedCount, totalCount, size = 160 }: SimpleBarCha
   const percent = totalCount > 0 ? completedCount / totalCount : 0;
 
   // SVGの幅と高さの設定
-  const svgWidth = 550;
+  const svgWidth = 400;
   const svgHeight = size;
 
   // バーの高さ
   const barHeight = 20;
 
   // バーの幅はsizeに比例させて計算
-  const barWidth = size * 3.2;
+  const barWidth = size * 1.5;
 
   // バーのX座標（中央寄せ）
   const barX = (svgWidth - barWidth) / 2;
@@ -56,7 +56,7 @@ function SimpleBarChart({ completedCount, totalCount, size = 160 }: SimpleBarCha
         <img
           src={imageSrc}
           alt="AWSロゴ"
-          style={{ maxWidth: "120px", height: "auto" ,marginLeft: "220px"}}
+          style={{ maxWidth: "120px", height: "auto" ,marginLeft: "130px"}}
         />
       </div>
 
