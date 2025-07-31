@@ -5,8 +5,10 @@ resource "aws_apigatewayv2_api" "user_api" {
   cors_configuration {
     # allow_origins = [local.frontend_url]
     allow_origins = ["https://skrrskrrstudy.com", "https://www.skrrskrrstudy.com"]
-    allow_methods = ["GET", "POST", "PUT", "DELETE", "OPTIONS"]
+    allow_methods = ["GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH", "HEAD"]
+    # allow_methods = ["*"]
     allow_headers = ["Content-Type", "Authorization"]
+    # allow_headers = ["*"]
     max_age       = 300
   }
 }
