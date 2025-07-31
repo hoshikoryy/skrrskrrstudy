@@ -76,6 +76,30 @@ const My_profile = () => {
     }
   };
 
+
+  // handleDelete はここにトップレベルで定義
+  const handleDelete = async () => {
+  const confirmed = window.confirm("ユーザーを削除しても良いですか？");
+
+  if (!confirmed) return; // キャンセルされたら何もしない
+
+  try {
+    const response = await fetch(`${BASE_URL}/deleteUserData`, {
+      method: "DELETE",
+    });
+    if (!response.ok) {
+      throw new Error(`削除失敗: ${response.status}`);
+    }
+    alert("ユーザー情報を削除しました");
+    navigate("/"); // 例：トップページへ遷移
+  } catch (error) {
+    console.error(error);
+    alert("削除中にエラーが発生しました");
+  }
+};
+
+  
+
   const handleCancel = () => {
     setTempProfile(profile);
     setIsEditing(false);
@@ -121,7 +145,13 @@ const My_profile = () => {
               ✏️ 編集
             </button>
           )}
+
+          
+
+          
         </div>
+
+        
 
         <div className="px-6 py-8">
           <h2 className="text-2xl font-semibold text-blue-700 mb-6 text-center">👤 プロフィール</h2>
@@ -170,6 +200,8 @@ const My_profile = () => {
           </div>
 
           {isEditing && (
+            
+
             <div className="mt-8 text-center">
               <button
                 onClick={handleSave}
@@ -178,6 +210,18 @@ const My_profile = () => {
                 ✅ 保存
               </button>
             </div>
+          )}
+
+         {/* ここに削除ボタン */}
+         {!isEditing && (
+          <div className="mt-10 text-center">
+            <button
+              onClick={handleDelete}
+              className="text-blue-600 hover:underline"
+            >
+              🗑️ ユーザー情報を削除する
+            </button>
+          </div>
           )}
         </div>
       </div>
@@ -210,5 +254,6 @@ const ProfileField = ({
     )}
   </div>
 );
+
 
 export default My_profile;
