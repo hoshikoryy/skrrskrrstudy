@@ -60,6 +60,7 @@ export default function RegisterAndTaskList() {
         return;
       }
 
+
       const response = await fetch(`${BASE_URL}/studying`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },

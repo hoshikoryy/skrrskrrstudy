@@ -26,6 +26,7 @@ import { consola } from "consola";
 import { uploadTalks } from "./services/uploadTalks";
 import { AllUserTasks } from "./services/allusertasks";
 import { getRandImage } from "./services/getImage";
+import { userReset } from "./services/userReset";
 
 consola.wrapConsole();
 
@@ -249,6 +250,13 @@ app.get("/randImage", async (c) => {
   // 例http://localhost:3000/randImage
   const images = await getRandImage();
   return c.json(images);
+});
+
+app.get("/userReset", async (c) => {
+  // 例http://localhost:3000/userReset?userId=ログイン中のユーザーID
+  const userId = c.req.query("userId")
+  const result = await userReset(userId);
+  return c.json(result);
 });
 
 // エラーが発生した場合のハンドラ（）
