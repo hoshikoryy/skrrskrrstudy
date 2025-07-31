@@ -8,6 +8,7 @@ interface Task {
   taskName: string;
   contents: string;
   template: boolean;
+  taskOrder?: number;
 }
 
 export default function RegisterAndTaskList() {
@@ -22,7 +23,13 @@ export default function RegisterAndTaskList() {
       const res = await fetch(`${BASE_URL}/templates?lisenceId=${licenseId}`);
       if (!res.ok) throw new Error("タスクの取得に失敗しました");
       const data = await res.json();
-      setTasks(data);
+
+      // taskOrderでソート
+      const sorted = data.sort(
+        (a: Task, b: Task) => (a.taskOrder ?? 0) - (b.taskOrder ?? 0)
+      );
+
+      setTasks(sorted);
       setError(null);
     } catch (e: any) {
       setError(e.message);
@@ -122,19 +129,19 @@ export default function RegisterAndTaskList() {
       {/* 登録ボタンと結果メッセージ（フッターに埋もれないよう余白確保） */}
       <div className="text-center pb-[120px]">
         <div className="flex justify-center gap-4 flex-wrap mb-4">
-        <button
-          onClick={() => window.history.back()}
-          className="px-6 py-2 text-white text-lg font-semibold bg-blue-600 hover:bg-blue-700 rounded-lg shadow disabled:opacity-50 transition-all"
-        >
-          キャンセル
-        </button>
-        <button
-          onClick={handleRegister}
-          disabled={loading}
-          className="px-6 py-2 text-white text-lg font-semibold bg-blue-600 hover:bg-blue-700 rounded-lg shadow disabled:opacity-50 transition-all"
-        >
-          {loading ? "登録中..." : "📥 タスクを登録する"}
-        </button>
+          <button
+            onClick={() => window.history.back()}
+            className="px-6 py-2 text-white text-lg font-semibold bg-blue-600 hover:bg-blue-700 rounded-lg shadow disabled:opacity-50 transition-all"
+          >
+            キャンセル
+          </button>
+          <button
+            onClick={handleRegister}
+            disabled={loading}
+            className="px-6 py-2 text-white text-lg font-semibold bg-blue-600 hover:bg-blue-700 rounded-lg shadow disabled:opacity-50 transition-all"
+          >
+            {loading ? "登録中..." : "📥 タスクを登録する"}
+          </button>
         </div>
 
         {resultMessage && (
