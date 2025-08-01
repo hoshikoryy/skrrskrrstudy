@@ -1,3 +1,4 @@
+# dynamodb Settings
 resource "aws_dynamodb_table" "studying_table" {
   name         = "studying_table"
   billing_mode = "PAY_PER_REQUEST"

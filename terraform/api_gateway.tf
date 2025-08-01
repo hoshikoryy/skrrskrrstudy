@@ -1,4 +1,4 @@
-# API Gateway
+# API Gateway Settings
 resource "aws_apigatewayv2_api" "user_api" {
   name          = "training-user-api"
   protocol_type = "HTTP"
