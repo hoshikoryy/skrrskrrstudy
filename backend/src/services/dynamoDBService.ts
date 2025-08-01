@@ -20,15 +20,16 @@ const IMAGE_TABLE_NAME = "image_table"
 /**
  * すべてのユーザーを取得する
  */
-export async function getAllUsers(): Promise<User[]> {
+export async function getAllUsers(){
   const command = new ScanCommand({
     TableName: USER_TABLE_NAME, // 定数を使用
+    ProjectionExpression: "userId, department, expert, userName, content, imageURL"
   });
 
   try {
     const response = await docClient.send(command);
     // 取得したアイテムをUser[]型としてアサーションし、null/undefinedの場合は空配列を返す
-    return (response.Items as User[]) || [];
+    return (response.Items) || [];
   } catch (error) {
     // 内部エラー（cause）を含めて新しいエラーをスロー
     console.log("Error fetching users from DynamoDB:", error);
