@@ -16,7 +16,7 @@ EOF
   }
 }
 
-# Lambda 関数
+# Lambda 関数 Settings
 resource "aws_lambda_function" "user_api_lambda" {
   function_name    = "training-user-api-lambda"
   role             = aws_iam_role.lambda_exec_role.arn

@@ -1,7 +1,7 @@
 #### Amplify hosting
-resource "aws_amplify_app" "training_app" {
-  name = "training-app"
-}
+# resource "aws_amplify_app" "training_app" {
+#   name = "training-app"
+# }
 
 resource "aws_amplify_branch" "staging" {
   app_id      = aws_amplify_app.training_app.id
@@ -9,8 +9,8 @@ resource "aws_amplify_branch" "staging" {
 }
 
 #Redirect
-resource "aws_amplify_app" "my_app" {
-  name     = "my-app"
+resource "aws_amplify_app" "training_app" {
+  name     = "training-app"
   platform = "WEB"
 
   custom_rule {

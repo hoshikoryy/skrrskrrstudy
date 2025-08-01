@@ -1,3 +1,4 @@
+#outputs
 output "api_gateway_endpoint" {
   description = "API Gateway endpoint URL"
   value       = aws_apigatewayv2_stage.user_api_stage.invoke_url
