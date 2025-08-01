@@ -45,7 +45,7 @@ export const userReset = async (userId: string) => {
 
     if ((!progressItems|| progressItems.length === 0) &&  (!studyingItems || studyingItems.length === 0)) {
       console.log(`userId ${userId} に対応する進捗アイテムは見つかりませんでした。`);
-      return("error")
+      return("userIdに対応する進捗アイテムは見つかりませんでした。")
     }
     // 見つかったすべての progressId に対して DeleteCommand を発行
     if (!(!progressItems || progressItems.length === 0)) {
