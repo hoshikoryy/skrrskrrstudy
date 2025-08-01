@@ -44,10 +44,10 @@ app.get("/", (c) => {
 });
 
 // 確認用エンドポイント一覧
-app.get("/users", async (c) => {
-  const users = await getAllUsers();
-  return c.json(users);
-});
+// app.get("/users", async (c) => {
+//   const users = await getAllUsers();
+//   return c.json(users);
+// });
 app.get("/licenses", async (c) => {
   const licenses = await getAllLicenses();
   return c.json(licenses);
