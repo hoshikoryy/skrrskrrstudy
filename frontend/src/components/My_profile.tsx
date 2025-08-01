@@ -79,19 +79,22 @@ const My_profile = () => {
 
   // handleDelete はここにトップレベルで定義
   const handleDelete = async () => {
+  
   const confirmed = window.confirm("ユーザーを削除しても良いですか？");
 
   if (!confirmed) return; // キャンセルされたら何もしない
 
   try {
-    const response = await fetch(`${BASE_URL}/deleteUserData`, {
-      method: "DELETE",
+    console.log(userId);
+    
+    const response = await fetch(`${BASE_URL}/userReset?userId=${userId}`, {
+      method: "GET",
     });
     if (!response.ok) {
       throw new Error(`削除失敗: ${response.status}`);
     }
     alert("ユーザー情報を削除しました");
-    navigate("/"); // 例：トップページへ遷移
+    // navigate(""); // 例：トップページへ遷移
   } catch (error) {
     console.error(error);
     alert("削除中にエラーが発生しました");
@@ -145,10 +148,6 @@ const My_profile = () => {
               ✏️ 編集
             </button>
           )}
-
-          
-
-          
         </div>
 
         
@@ -212,7 +211,7 @@ const My_profile = () => {
             </div>
           )}
 
-         {/* ここに削除ボタン */}
+         {/* ✅✅ここに削除ボタン */}
          {!isEditing && (
           <div className="mt-10 text-center">
             <button
