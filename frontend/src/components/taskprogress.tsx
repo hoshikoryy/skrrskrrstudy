@@ -69,7 +69,7 @@ export default function ProgressManager() {
   const [userTasks, setUserTasks] = useState<UserTask[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [licenseFilter, setLicenseFilter] = useState("All");
+  const [licenseFilter, setLicenseFilter] = useState("");
 
   useEffect(() => {
     const uid = getUserId();
@@ -85,7 +85,11 @@ export default function ProgressManager() {
         if (!res.ok) throw new Error("タスク取得に失敗しました");
         return res.json();
       })
-      .then((data) => setUserTasks(data))
+      .then((data) => {
+        setUserTasks(data);
+        const licenses: string[] = [...new Set((data as UserTask[]).map((t: UserTask) => t.licenseName))];
+        if (licenses.length > 0) setLicenseFilter(licenses[0]);
+      })
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false));
   }, []);
@@ -115,76 +119,76 @@ export default function ProgressManager() {
     (acc[task.licenseName] = acc[task.licenseName] || []).push(task);
     return acc;
   }, {});
-  const filteredTasks = licenseFilter === "All" ? userTasks : licenseGroups[licenseFilter] || [];
+  const filteredTasks = licenseGroups[licenseFilter] || [];
   const completedCount = filteredTasks.filter((t) => t.completed).length;
   const totalCount = filteredTasks.length;
-  const licenseOptions = ["All", ...Object.keys(licenseGroups).sort()];
+  const licenseOptions = Object.keys(licenseGroups).sort();
 
- return (
-  <div className="flex flex-col h-screen max-h-screen p-4 font-sans">
-    {/* ヘッダー */}
-    <h2 className="text-center font-bold mb-4 text-gray-800 text-xl sm:text-lg md:text-2xl">
-      📈 進捗
-    </h2>
+  return (
+    <div className="flex flex-col h-screen max-h-screen p-4 font-sans">
+      {/* ヘッダー */}
+      <h2 className="text-center font-bold mb-4 text-gray-800 text-xl sm:text-lg md:text-2xl">
+        📈 進捗
+      </h2>
 
-    {/* 進捗バー */}
-    <div className="bg-white shadow-md rounded-xl p-4 mb-4 max-w-md w-full mx-auto flex-shrink-0">
-      <SimpleBarChart completedCount={completedCount} totalCount={totalCount} />
-    </div>
-
-    {/* タスクリスト */}
-    <div className="bg-white shadow-md rounded-xl p-4 w-full flex flex-col overflow-hidden flex-grow">
-      {/* タイトル + フィルター */}
-      <div className="flex justify-between items-center mb-4 flex-wrap gap-2 flex-shrink-0">
-        <h3 className="text-lg font-semibold text-gray-800">✅ タスクリスト</h3>
-        <select
-          value={licenseFilter}
-          onChange={(e) => setLicenseFilter(e.target.value)}
-          className="border border-gray-300 rounded-md px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-400"
-          style={{ minWidth: 100 }}
-        >
-          {licenseOptions.map((lic) => (
-            <option key={lic} value={lic}>
-              {lic}
-            </option>
-          ))}
-        </select>
+      {/* 進捗バー */}
+      <div className="bg-white shadow-md rounded-xl p-4 mb-4 max-w-md w-full mx-auto flex-shrink-0">
+        <SimpleBarChart completedCount={completedCount} totalCount={totalCount} />
       </div>
 
-      {/* スクロール領域 */}
-      <div className="overflow-y-auto flex-grow min-h-0 pr-2 pb-4">
-        <ul className="space-y-3">
-          {filteredTasks.map((t) => (
-            <li
-              key={t.progressId}
-              className={`p-3 rounded-lg shadow-sm ${
-                t.completed ? "bg-gray-200 text-gray-500 line-through" : "bg-blue-50 text-gray-800"
-              }`}
-            >
-              <div className="flex justify-between items-center mb-1">
-                <div>
-                  <p className="text-xs text-gray-500">{t.licenseName}</p>
-                  <p className="text-sm font-semibold">{t.taskName}</p>
+      {/* タスクリスト */}
+      <div className="bg-white shadow-md rounded-xl p-4 w-full flex flex-col overflow-hidden flex-grow">
+        {/* タイトル + フィルター */}
+        <div className="flex justify-between items-center mb-4 flex-wrap gap-2 flex-shrink-0">
+          <h3 className="text-lg font-semibold text-gray-800">✅ タスクリスト</h3>
+          <select
+            value={licenseFilter}
+            onChange={(e) => setLicenseFilter(e.target.value)}
+            className="border border-gray-300 rounded-md px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-400"
+            style={{ minWidth: 100 }}
+          >
+            {licenseOptions.map((lic) => (
+              <option key={lic} value={lic}>
+                {lic}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        {/* スクロール領域 */}
+        <div className="overflow-y-auto flex-grow min-h-0 pr-2 pb-20">
+          <ul className="space-y-3">
+            {filteredTasks.map((t) => (
+              <li
+                key={t.progressId}
+                className={`p-3 rounded-lg shadow-sm ${
+                  t.completed ? "bg-gray-200 text-gray-500 line-through" : "bg-blue-50 text-gray-800"
+                }`}
+              >
+                <div className="flex justify-between items-center mb-1">
+                  <div>
+                    <p className="text-xs text-gray-500">{t.licenseName}</p>
+                    <p className="text-sm font-semibold">{t.taskName}</p>
+                  </div>
+                  <button
+                    className={`px-3 py-1 text-sm rounded-md ${
+                      t.completed
+                        ? "bg-gray-400 hover:bg-gray-500 text-white"
+                        : "bg-blue-500 hover:bg-blue-600 text-white"
+                    }`}
+                    onClick={() => toggleCompleted(t.progressId, t.completed)}
+                  >
+                    {t.completed ? "未完了" : "完了"}
+                  </button>
                 </div>
-                <button
-                  className={`px-3 py-1 text-sm rounded-md ${
-                    t.completed
-                      ? "bg-gray-400 hover:bg-gray-500 text-white"
-                      : "bg-blue-500 hover:bg-blue-600 text-white"
-                  }`}
-                  onClick={() => toggleCompleted(t.progressId, t.completed)}
-                >
-                  {t.completed ? "未完了" : "完了"}
-                </button>
-              </div>
-              <p className="text-xs" style={{ whiteSpace: "pre-wrap" }}>
-                {t.contents}
-              </p>
-            </li>
-          ))}
-        </ul>
+                <p className="text-xs" style={{ whiteSpace: "pre-wrap" }}>
+                  {t.contents}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
     </div>
-  </div>
-);
+  );
 }

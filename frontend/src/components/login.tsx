@@ -4,18 +4,23 @@ import { saveUserId } from '../hooks/userId';
 import { BASE_URL } from "../types/url";
 
 export default function Login() {
-  const [email, setEmail] = useState('');
+  const [username, setUsername] = useState('');
+  const [domain, setDomain] = useState('');
   const [password, setPassword] = useState('');
   const [message, setMessage] = useState('');
   const [isSuccess, setIsSuccess] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
 
+  const domains = ['gmail.com', 'yahoo.co.jp', 'hotmail.com', 'outlook.com','example.com'];
+
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setIsLoading(true);
     setMessage('');
     setIsSuccess(false);
+
+    const email = `${username}@${domain}`;
 
     try {
       const res = await fetch(`${BASE_URL}/login`, {
@@ -55,17 +60,29 @@ export default function Login() {
             <label className="block text-sm text-gray-600 dark:text-gray-300 mb-2">
               メールアドレス
             </label>
-            <div className="relative">
-              <span className="absolute left-3 top-2 text-lg">📧</span>
+            <div className="flex space-x-2">
               <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="pl-10 pr-4 py-2 w-full rounded-xl border border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-indigo-400 outline-none transition duration-200"
+                type="text"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                placeholder="ユーザー名"
+                className="w-1/2 pl-3 pr-2 py-2 rounded-xl border border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-indigo-400 outline-none transition duration-200"
                 required
               />
+              <select
+                value={domain}
+                onChange={(e) => setDomain(e.target.value)}
+                className="w-1/2 py-2 px-3 rounded-xl border border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-indigo-400 outline-none transition duration-200"
+                required
+              >
+                <option value="" disabled>ドメイン選択</option>
+                {domains.map((d) => (
+                  <option key={d} value={d}>@{d}</option>
+                ))}
+              </select>
             </div>
           </div>
+
           <div>
             <label className="block text-sm text-gray-600 dark:text-gray-300 mb-2">
               パスワード
