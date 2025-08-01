@@ -101,7 +101,6 @@ const My_profile = () => {
   }
 };
 
-  
 
   const handleCancel = () => {
     setTempProfile(profile);
