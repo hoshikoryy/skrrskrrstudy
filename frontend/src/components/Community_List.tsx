@@ -74,30 +74,29 @@ export default function UserLicenses() {
       >
         <div className="flex flex-col gap-4 max-w-4xl mx-auto">
           {userLicenses.map(license => (
-            <div
-              key={license.licenseId}
-              className="bg-white shadow-md rounded-xl overflow-hidden hover:shadow-lg transition-shadow flex items-center p-4"
-            >
-              <button
-                onClick={() => handleClick(license.licenseId)}
-                className="flex-shrink-0 focus:outline-none"
-                aria-label={`ライセンス ${license.licenseName} の詳細ページへ`}
-              >
-                <img
-                  src={license.imageURL}
-                  alt={license.licenseName}
-                  className="w-24 h-24 object-cover rounded-md cursor-pointer"
-                />
-              </button>
-
-              <div className="ml-4 flex flex-col justify-center">
-                <h3 className="text-xl font-semibold">{license.licenseName}</h3>
-                <p className="text-sm text-gray-600">カテゴリ: {license.category}</p>
-                <p className="text-sm text-blue-600 mt-1">{license.comments}</p>
-                <p className="text-sm text-gray-800 mt-1">コミュニティ: {license.community}</p>
-              </div>
-            </div>
-          ))}
+  <div
+    key={license.licenseId}
+    onClick={() => handleClick(license.licenseId)} // 👈 カード全体をクリック可能に
+    className="bg-white shadow-md rounded-xl overflow-hidden hover:shadow-lg transition-shadow flex items-center p-4 cursor-pointer"
+  >
+    <img
+      src={license.imageURL}
+      alt={license.licenseName}
+      className="w-24 h-24 object-cover rounded-md"
+    />
+    <div className="ml-4 flex flex-col justify-center">
+      <h3 className="text-xl font-semibold">{license.licenseName}</h3>
+      <p className="text-sm text-gray-600">カテゴリ: {license.category}</p>
+      <p className="text-sm text-blue-600 mt-1">{license.comments}</p>
+      <p className="text-sm text-gray-800 mt-1">コミュニティ: {license.community}</p>
+    </div>
+  </div>
+))}
+{userLicenses.length === 0 && (
+      <p className="text-center text-gray-500 mt-8">
+        資格を登録してください。
+      </p>
+    )}
         </div>
       </main>
     </div>
