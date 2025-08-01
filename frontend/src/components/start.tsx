@@ -10,7 +10,7 @@ export default function StartScreen() {
 
   return (
     <div
-      className="h-screen w-screen flex flex-col justify-start items-center bg-white text-center pt-80 px-4 cursor-pointer"
+      className="h-screen w-screen flex flex-col justify-center items-center bg-white text-center px-4 cursor-pointer"
       onClick={handleClick}
     >
       <h1
@@ -32,8 +32,3 @@ export default function StartScreen() {
     </div>
   );
 }
-
-
-
-
-
